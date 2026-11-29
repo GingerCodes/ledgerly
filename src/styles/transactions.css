@@ -65,8 +65,8 @@
   .txn-backdrop { overscroll-behavior: contain; grid-template-columns: minmax(0, 1fr); justify-items: center; }
   @media (max-width: 760px) {
     .txn-head,
-  .txn-body,
-  .txn-footer { padding-right: 16px; padding-left: 16px; }
+    .txn-body,
+    .txn-footer { padding-right: 16px; padding-left: 16px; }
     .txn-pair { grid-template-columns: 1fr; }
   }
   .type-filter { padding: 12px 19px; border-bottom: 1px solid var(--ln-edf1ed); }
@@ -119,11 +119,11 @@
   .app-shell .data-table th { color: var(--tx-293a30); }
   .app-shell .data-table td { color: var(--tx-293a30); }
   .app-shell .data-table td b { color: var(--tx-293a30); }
-  .app-shell .date-cell { color: var(--tx-526258) !important; }
+  .app-shell .data-table .date-cell { color: var(--tx-526258); }
   .app-shell .table-note { color: var(--tx-526258); }
-  .app-shell .amount-cell { color: var(--tx-293a30) !important; font-size: 14px !important; }
-  .app-shell .amount-cell.income-amount { color: var(--positive) !important; }
-  .app-shell .amount-cell.expense-amount { color: var(--tx-91483c) !important; }
+  .app-shell .data-table .amount-cell { color: var(--tx-293a30); font-size: 14px; }
+  .app-shell .data-table .amount-cell.income-amount { color: var(--positive); }
+  .app-shell .data-table .amount-cell.expense-amount { color: var(--tx-91483c); }
   .app-shell .transaction-type { color: var(--tx-91483c); }
   .app-shell .transaction-type.income { color: var(--tx-3b6b4c); }
   .app-shell .transaction-type.transfer { color: var(--tx-4f6680); }
@@ -141,11 +141,11 @@
     .app-shell .data-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .app-shell .data-table tbody { display: block; }
     .app-shell .data-table tr {
-        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 14px; border-top: 1px solid var(--ln-f0f3f0);
-        grid-template-areas: "desc amount" "meta edit" "date type";
-      }
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 14px; border-top: 1px solid var(--ln-f0f3f0);
+      grid-template-areas: "desc amount" "meta edit" "date type";
+    }
     .app-shell .data-table td,
-  .app-shell .data-table td:first-child { display: block; min-width: 0; min-height: 0; padding: 0; border: 0; }
+    .app-shell .data-table td:first-child { display: block; min-width: 0; min-height: 0; padding: 0; border: 0; }
     .app-shell .data-table .desc-cell { grid-area: desc; }
     .app-shell .data-table .amount-cell { grid-area: amount; text-align: right; }
     .app-shell .data-table .meta-cell { grid-area: meta; }
@@ -153,7 +153,7 @@
     .app-shell .data-table .date-cell { grid-area: date; }
     .app-shell .data-table .type-cell { grid-area: type; justify-self: end; }
     .app-shell .data-table .category-cell,
-  .app-shell .data-table .table-note { max-width: none; }
+    .app-shell .data-table .table-note { max-width: none; }
     .app-shell .data-table .desc-cell .table-note { white-space: normal; }
   }
   .app-shell .txn-sheet { width: min(520px, 100%); }

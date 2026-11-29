@@ -193,27 +193,17 @@
     outline: 3px solid var(--ln-145c37);
     outline-offset: 3px;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .app-shell *,
-  .app-shell *::before,
-  .app-shell *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-      }
-  }
   .app-shell .segmented-field { font-size: 14px; color: var(--tx-293a30); }
   @media (max-width: 760px) {
     .app-shell .form-grid input,
-  .app-shell .form-grid select,
-  .app-shell .form-grid textarea { font-size: 16px; }
+    .app-shell .form-grid select,
+    .app-shell .form-grid textarea { font-size: 16px; }
     .app-shell .form-actions { flex-direction: column-reverse; }
     .app-shell .form-actions .button { width: 100%; }
   }
   @media (max-width: 420px) {
     .app-shell .panel,
-  .app-shell .form-card { padding: 14px; }
+    .app-shell .form-card { padding: 14px; }
   }
   .app-shell .combo-input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 34px 8px 10px; border: 1px solid var(--ln-66766b); border-radius: 6px; outline: 0; color: var(--tx-293a30); background: var(--bg-ffffff); font-size: 14px; font-weight: 400; text-overflow: ellipsis; }
   .app-shell .combo-input:focus { border-color: var(--ln-91b79d); box-shadow: 0 0 0 3px rgba(88, 147, 104, .1); }

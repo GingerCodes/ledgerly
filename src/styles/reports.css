@@ -49,7 +49,7 @@
   @media (max-width: 420px) {
     .report-filter-grid { grid-template-columns: 1fr; }
     .report-checkbox,
-  .report-generate { grid-column: auto; }
+    .report-generate { grid-column: auto; }
   }
   .report-insight { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; padding: 16px 18px; border: 1px solid var(--ln-cfe0d3); border-radius: 10px; color: var(--tx-20332c); background: var(--bg-eef6f0); }
   .report-insight svg { flex: none; margin-top: 2px; color: var(--tx-245c48); }
@@ -144,7 +144,7 @@
   .app-shell .report-bar-track span { background: var(--bg-245c48); }
   @media (max-width: 760px) {
     .app-shell .report-filter-grid input,
-  .app-shell .report-filter-grid select { font-size: 16px; }
+    .app-shell .report-filter-grid select { font-size: 16px; }
     .app-shell .report-filter-grid { grid-template-columns: 1fr; }
     .app-shell .report-bar-row { grid-template-columns: minmax(0, 1fr) auto; }
     .app-shell .report-weekday-chart { gap: 5px; }

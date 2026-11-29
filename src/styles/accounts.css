@@ -136,7 +136,7 @@
   .app-shell .inactive-category .category-name { color: var(--tx-526258); }
   @media (max-width: 760px) {
     .app-shell .snapshot-form input,
-  .app-shell .snapshot-form select { font-size: 16px; }
+    .app-shell .snapshot-form select { font-size: 16px; }
     .app-shell .snapshot-form { grid-template-columns: 1fr; }
     .app-shell .snapshot-row { grid-template-columns: 1fr 1fr; }
     .app-shell .deposit-estimate { flex-wrap: wrap; }
