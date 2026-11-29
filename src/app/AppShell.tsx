@@ -13,7 +13,7 @@ import { useExpenseReport } from '../features/reports/useExpenseReport'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { TransactionForm } from '../features/transactions/TransactionForm'
 import { TransactionsPage } from '../features/transactions/TransactionsPage'
-import { currentPeriodYear, makePeriod, type PeriodMode } from '../lib/period'
+import type { PeriodMode } from '../lib/period'
 import { trackPageView } from '../lib/analytics'
 import { appVersion } from '../lib/version'
 import { useFinance, useFinanceQuery } from './finance-context'
@@ -37,14 +37,6 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
   const startWith = (locationState as { add?: 'account' | 'deposit' } | null)?.add
   const navigate = useNavigate()
   const mode = yearView
-  const [year, setYear] = useState(() => currentPeriodYear(mode))
-  // Changing the preference moves every year-based view to the current period of the new kind.
-  const [shownMode, setShownMode] = useState(mode)
-  if (shownMode !== mode) {
-    setShownMode(mode)
-    setYear(currentPeriodYear(mode))
-  }
-  const period = makePeriod(mode, year)
   // The transaction form belongs to the screen it was opened on (null = new transaction, else the one being edited),
   // so it disappears when you leave that screen, including with the browser's back button.
   const [openForm, setOpenForm] = useState<{ transaction: Transaction | null; path: string } | null>(null)
@@ -129,7 +121,7 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
           <div className="page-transition" key={activeSection?.id ?? pathname}>
           <Routes>
             <Route path="/overview" element={<OverviewPage onNavigate={(section: Section) => navigate(`/${section}`)} onEditTransaction={(transaction) => showForm(transaction)} />} />
-            <Route path="/transactions" element={<TransactionsPage period={period} onYearChange={setYear} onOpenForm={showForm} />} />
+            <Route path="/transactions" element={<TransactionsPage mode={mode} onOpenForm={showForm} />} />
             <Route path="/reports" element={<ReportsPage report={report} mode={mode} onEditTransaction={(item) => { navigate('/transactions'); showForm(item, '/transactions') }} />} />
             <Route path="/accounts" element={<AccountsPage key={locationKey} startWith={startWith} />} />
             <Route path="/deposits" element={<Navigate to="/accounts" replace />} />

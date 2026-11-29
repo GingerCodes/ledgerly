@@ -10,7 +10,6 @@ import { CategoriesPage } from '../features/categories/CategoriesPage'
 import { OverviewPage } from '../features/overview/OverviewPage'
 import { ReportsPage } from '../features/reports/ReportsPage'
 import { useExpenseReport } from '../features/reports/useExpenseReport'
-import { makePeriod } from '../lib/period'
 import { TransactionsPage } from '../features/transactions/TransactionsPage'
 import { AppShell } from './AppShell'
 import { FinanceProvider } from './FinanceProvider'
@@ -44,8 +43,10 @@ describe('pages render', () => {
     const render = (page: React.ReactNode, path = '/') => renderToString(<MemoryRouter initialEntries={[path]}><FinanceProvider database={database}>{page}</FinanceProvider></MemoryRouter>)
 
     expect(render(<OverviewPage onNavigate={() => undefined} onEditTransaction={() => undefined} />)).toContain('Net worth')
-    expect(render(<TransactionsPage period={makePeriod('calendar', 2026)} onYearChange={() => undefined} onOpenForm={() => undefined} />)).toContain('Groceries')
-    expect(render(<TransactionsPage period={makePeriod('calendar', 2020)} onYearChange={() => undefined} onOpenForm={() => undefined} />)).toContain('No transactions match these filters')
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 15))
+    expect(render(<TransactionsPage mode="calendar" onOpenForm={() => undefined} />)).toContain('Groceries')
+    vi.useRealTimers()
     expect(render(<ReportsHarness />)).toContain('Generate report')
     const accountsPage = render(<AccountsPage />)
     expect(accountsPage).toContain('Balance snapshots')

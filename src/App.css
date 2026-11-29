@@ -1009,3 +1009,8 @@ button.auth-switch, a.auth-switch { display: inline-flex; align-items: center; j
 .range-custom label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; }
 .range-custom input { width: 100%; min-height: 42px; padding: 6px 8px; border: 1px solid var(--ln-6b7a70); border-radius: 7px; color: var(--tx-293a30); background: var(--bg-ffffff); font: inherit; font-weight: 400; }
 @media (max-width: 760px) { .report-range { grid-column: 1 / -1; } .range-popover { width: 100%; } }
+.txn-range { min-width: 0; width: 320px; }
+.txn-range .range-trigger { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+.txn-range .range-picker > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.txn-range .range-popover { right: 0; left: auto; }
+@media (max-width: 760px) { .txn-range { flex: 1 1 100%; width: auto; } .txn-range .range-popover { right: auto; left: 0; } }

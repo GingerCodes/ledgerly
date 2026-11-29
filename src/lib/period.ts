@@ -30,12 +30,6 @@ export function currentPeriodYear(mode: PeriodMode, today = new Date()): number 
   return mode === 'financial' && today.getMonth() < 3 ? year - 1 : year
 }
 
-/** The most recent `count` period years, newest first. */
-export function periodYearOptions(mode: PeriodMode, count = 10, today = new Date()): number[] {
-  const first = currentPeriodYear(mode, today)
-  return Array.from({ length: count }, (_, index) => first - index)
-}
-
 /** The saved preference (Settings → Account); anything unset or unknown means the Indian financial year. */
 export function parsePeriodMode(value: unknown): PeriodMode {
   return value === 'calendar' ? 'calendar' : 'financial'
@@ -56,12 +50,6 @@ export function shiftMonth(month: string, delta: number): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
-/** The `YYYY-MM` months a period covers, in order (April to March for a financial year). */
-export function periodMonths(period: Pick<Period, 'startDate' | 'endDate'>): string[] {
-  const months: string[] = []
-  for (let month = period.startDate.slice(0, 7); month <= period.endDate.slice(0, 7); month = shiftMonth(month, 1)) months.push(month)
-  return months
-}
 
 export interface RangePreset { id: string; label: string; startDate: string; endDate: string }
 
@@ -70,9 +58,9 @@ const isoOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 
 /**
  * Ready-made report ranges. "Year" means the user's year view: the Indian financial year (April to March) or the calendar year.
  * "Last 3 months" is the three most recent complete months, like "Last month" is the most recent complete one. Weeks run Monday to Sunday.
- * There is no "whole current year" choice: it would give the same totals as year to date but spread the daily average over days that have not happened yet.
+ * The year choice ends today (so a report's daily average only counts days that have happened); with `wholeYear` it runs to the end of the year instead, which suits a list of transactions that may include future-dated ones.
  */
-export function rangePresets(mode: PeriodMode, today = new Date()): RangePreset[] {
+export function rangePresets(mode: PeriodMode, today = new Date(), { wholeYear = false } = {}): RangePreset[] {
   const todayIso = isoOf(today)
   const thisMonth = todayIso.slice(0, 7)
   const thisYear = makePeriod(mode, currentPeriodYear(mode, today))
@@ -86,7 +74,9 @@ export function rangePresets(mode: PeriodMode, today = new Date()): RangePreset[
     { id: 'this-month', label: 'This month', startDate: monthPeriod(thisMonth).startDate, endDate: todayIso },
     { id: 'last-month', label: 'Last month', startDate: monthPeriod(shiftMonth(thisMonth, -1)).startDate, endDate: monthPeriod(shiftMonth(thisMonth, -1)).endDate },
     { id: 'last-3-months', label: 'Last 3 months', startDate: monthPeriod(shiftMonth(thisMonth, -3)).startDate, endDate: monthPeriod(shiftMonth(thisMonth, -1)).endDate },
-    { id: 'ytd', label: 'Year to date', startDate: thisYear.startDate, endDate: todayIso },
+    wholeYear
+      ? { id: 'this-year', label: `This ${year}`, startDate: thisYear.startDate, endDate: thisYear.endDate }
+      : { id: 'ytd', label: 'Year to date', startDate: thisYear.startDate, endDate: todayIso },
     { id: 'last-year', label: `Last ${year}`, startDate: lastYear.startDate, endDate: lastYear.endDate },
   ]
 }
