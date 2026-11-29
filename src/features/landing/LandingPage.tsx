@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Check, Minus } from 'lucide-react'
 import { Logo } from '../../components/Logo'
+import { LegalLinks } from '../legal/LegalLinks'
 import { trackPageView } from '../../lib/analytics'
 import { applyTheme, loadPalette, loadTheme } from '../../lib/theme'
 import '../../landing.css'
@@ -177,6 +178,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
         <div className="landing-wrap landing-footer-row">
           <span className="landing-brand"><span className="brand-mark"><Logo /></span>Ledgerly</span>
           <span>Your finances, kept private.</span>
+          <LegalLinks />
           {signedIn ? <Link to="/overview">Open dashboard</Link> : <Link to="/sign-in">Log in</Link>}
         </div>
       </footer>

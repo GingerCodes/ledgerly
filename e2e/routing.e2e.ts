@@ -26,6 +26,32 @@ test.describe('signed out', () => {
   })
 })
 
+test.describe('privacy, terms and support', () => {
+  test('are public, link to each other, and the footer of the home page and the sign-in screen reach them', async ({ page }) => {
+    await setUp(page, { signedIn: false })
+    await page.goto('/')
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click()
+    await expect(page).toHaveURL(/\/privacy$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Terms' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeVisible()
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Support' }).click()
+    await expect(page.getByRole('link', { name: /GitHub/ }).first()).toHaveAttribute('href', /github\.com\/GingerCodes\/ledgerly\/issues/)
+    await page.goto('/sign-in')
+    await page.getByRole('navigation', { name: 'Legal and help' }).getByRole('link', { name: 'Terms' }).click()
+    await expect(page).toHaveURL(/\/terms$/)
+  })
+
+  test('open from inside the app too, and bring you back', async ({ page }) => {
+    await setUp(page)
+    await page.goto('/overview')
+    await page.getByRole('navigation', { name: 'Legal and help' }).getByRole('link', { name: 'Privacy' }).click()
+    await expect(page).toHaveURL(/\/privacy$/)
+    await page.getByRole('link', { name: /Back to the app/ }).click()
+    await expect(page).toHaveURL(/\/overview$/)
+  })
+})
+
 test.describe('signed in', () => {
   test('the sign-in screen and unknown addresses lead to the overview', async ({ page }) => {
     await setUp(page)

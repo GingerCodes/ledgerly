@@ -16,7 +16,7 @@ test.describe('every screen fits the width', () => {
 
   test('the sign-in and home pages fit too', async ({ page }) => {
     await setUp(page, { signedIn: false })
-    for (const path of ['/', '/sign-in', '/sign-up']) {
+    for (const path of ['/', '/sign-in', '/sign-up', '/privacy', '/terms', '/support']) {
       await page.goto(path)
       await page.waitForTimeout(300)
       expect(await fitsWidth(page), path).toBe(true)
