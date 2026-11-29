@@ -34,7 +34,8 @@ describe('income report', () => {
     expect(screen.getAllByText('₹250.00').length).toBeGreaterThan(0)
     expect(screen.getByText('Lunch')).toBeTruthy()
 
-    fireEvent.change(screen.getByLabelText('Report on'), { target: { value: 'income' } })
+    expect(screen.getByRole('radio', { name: 'Expenses' }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByRole('radio', { name: 'Income' }))
     fireEvent.click(screen.getByRole('button', { name: /Generate report/ }))
     await waitFor(() => expect(screen.getByText('Total income')).toBeTruthy())
     expect(screen.getAllByText('₹9,000.00').length).toBeGreaterThan(0)

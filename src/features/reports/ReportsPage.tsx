@@ -4,8 +4,14 @@ import { useFinance } from '../../app/finance-context'
 import { ComboBox } from '../../components/ComboBox'
 import { EmptyState } from '../../components/EmptyState'
 import type { ReportType } from '../../domain/reports'
+import { SegmentedControl, type SegmentedOption } from '../../components/SegmentedControl'
 import { ALL_ACCOUNTS, ALL_CATEGORIES, UNCATEGORIZED, type ExpenseReport } from './useExpenseReport'
 import { ReportResults } from './ReportResults'
+
+const REPORT_TYPES: Array<SegmentedOption<ReportType>> = [
+  { value: 'expense', label: 'Expenses', tone: 'expense' },
+  { value: 'income', label: 'Income' },
+]
 
 export function ReportsPage({ report, onEditTransaction }: {
   report: ExpenseReport
@@ -30,12 +36,9 @@ export function ReportsPage({ report, onEditTransaction }: {
               <section className="panel report-filter-panel">
                 <form onSubmit={generateExpenseReport}>
                   <div className="report-filter-grid">
-                    <label>Report on
-                      <select value={reportType} onChange={(event) => setReportType(event.target.value as ReportType)}>
-                        <option value="expense">Expenses</option>
-                        <option value="income">Income</option>
-                      </select>
-                    </label>
+                    <div className="report-type">
+                      <SegmentedControl options={REPORT_TYPES} value={reportType} onChange={setReportType} label="Report on" />
+                    </div>
                     <label>From date<input required type="date" value={reportStartDate} onChange={(event) => setReportStartDate(event.target.value)} /></label>
                     <label>To date<input required type="date" value={reportEndDate} onChange={(event) => setReportEndDate(event.target.value)} /></label>
                     <label>Account

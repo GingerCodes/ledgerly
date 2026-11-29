@@ -992,3 +992,6 @@ button.auth-switch, a.auth-switch { display: inline-flex; align-items: center; j
 .type-filter { padding: 12px 19px; border-bottom: 1px solid var(--ln-edf1ed); }
 .type-filter .segmented { max-width: 460px; }
 @media (max-width: 760px) { .type-filter { padding: 12px 14px; } .app-shell .type-filter .segmented button { min-height: 40px; font-size: 13px; } }
+
+.report-type { grid-column: 1 / -1; }
+.report-type .segmented { max-width: 340px; }
