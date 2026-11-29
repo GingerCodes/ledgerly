@@ -24,3 +24,4 @@ dist-ssr/
 .vercel/
 .vercel
 .env*
+.DS_Store

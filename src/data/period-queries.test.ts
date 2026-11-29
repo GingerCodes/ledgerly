@@ -60,3 +60,15 @@ describe('period queries', () => {
     await database.close()
   })
 })
+
+describe('suggestion transactions', () => {
+  it('include the latest of each type even when overall history is dominated by one type', async () => {
+    const many = Array.from({ length: 520 }, (_, index) => tx(`e${index}`, '2026-06-01', 'expense', 100))
+    const database = await FinanceDatabase.open(fakeSupabase({ transactions: [{ ...tx('old-income', '2026-04-02', 'income', 5000), account_id: 'SB1' }, ...many] }), 'suggestion-user')
+    const ids = database.getSuggestionTransactions().map((item) => item.id)
+    expect(ids).toContain('old-income')
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(database.getRecentTransactions(500).map((item) => item.id)).not.toContain('old-income')
+    await database.close()
+  })
+})

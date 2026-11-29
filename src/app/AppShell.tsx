@@ -11,6 +11,7 @@ import { OverviewPage } from '../features/overview/OverviewPage'
 import { ReportsPage } from '../features/reports/ReportsPage'
 import { useExpenseReport } from '../features/reports/useExpenseReport'
 import { SettingsPage } from '../features/settings/SettingsPage'
+import { ModalDialog } from '../components/ModalDialog'
 import { TransactionForm } from '../features/transactions/TransactionForm'
 import { TransactionsPage } from '../features/transactions/TransactionsPage'
 import { currentPeriodYear, makePeriod, type PeriodMode } from '../lib/period'
@@ -57,7 +58,9 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
   const showForm = (transaction: Transaction | null, path = pathname) => setOpenForm({ transaction, path })
   const closeForm = () => setOpenForm(null)
   const report = useExpenseReport(mode)
-  const suggestions = useFinanceQuery((db) => db.getRecentTransactions(500), [])
+  // What the form learns from; only read while the form is open.
+  const formOpen = transactionForm !== undefined
+  const suggestions = useFinanceQuery((db) => formOpen ? db.getSuggestionTransactions() : [], [formOpen])
   const activeSection = sections.find((item) => item.id === sectionOf(pathname))
 
   // The phone menu belongs to the screen it was opened on, so the browser's back button closes it too.
@@ -145,9 +148,9 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
       {menuOpen && <MobileMenu items={menuSections} onClose={closeMenu} />}
 
       {transactionForm !== undefined && (
-        <div className="modal-backdrop txn-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeForm() }}>
-          <div className="modal-content txn-sheet" role="dialog" aria-modal="true" aria-labelledby="transaction-form-title"><TransactionForm transaction={transactionForm} accounts={accounts} categories={categories} transactions={suggestions} onCancel={closeForm} onSave={saveTransaction} /></div>
-        </div>
+        <ModalDialog onClose={closeForm} labelledBy="transaction-form-title" className="txn-backdrop" contentClassName="txn-sheet">
+          <TransactionForm key={transactionForm?.id ?? 'new-transaction'} transaction={transactionForm} accounts={accounts} categories={categories} transactions={suggestions} onCancel={closeForm} onSave={saveTransaction} />
+        </ModalDialog>
       )}
     </div>
   )

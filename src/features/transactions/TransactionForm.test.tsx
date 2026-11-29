@@ -163,3 +163,73 @@ describe('TransactionForm (edit)', () => {
     expect(onSave.mock.calls[0][1]).toBe('Corrected')
   })
 })
+
+describe('TransactionForm (details)', () => {
+  it('keeps each type\'s account when switching Expense, Transfer, Expense', async () => {
+    const onSave = setup()
+    fireEvent.click(screen.getByRole('radio', { name: 'Cash' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Transfer' }))
+    fireEvent.change(screen.getByLabelText('From account'), { target: { value: 'SB1' } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Expense' }))
+    expect(screen.getByRole('radio', { name: 'Cash' }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByRole('radio', { name: 'Transfer' }))
+    expect((screen.getByLabelText('From account') as HTMLSelectElement).value).toBe('SB1')
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('uses the category name, not its whole path, as the fallback description', async () => {
+    const nested = [category('food', 'Food'), { id: 'groc', name: 'Groceries', parentCategoryId: 'food', active: true }]
+    const onSave = setup({ categories: nested, transactions: [tx('1', '2026-11-01', { categoryId: 'groc', accountId: 'SB1', description: 'Milk' })] })
+    type('80', amount())
+    fireEvent.click(screen.getByRole('radio', { name: 'Food > Groceries' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add transaction' }))
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
+    expect(onSave.mock.calls[0][0].description).toBe('Groceries')
+  })
+
+  it('does not suggest the fallback descriptions back', () => {
+    setup({ transactions: [tx('1', '2026-11-01', { description: 'Expense' }), tx('2', '2026-11-02', { description: 'Lunch' })] })
+    const options = [...document.querySelectorAll('#description-options option')].map((option) => option.getAttribute('value'))
+    expect(options).toEqual(['Lunch'])
+  })
+
+  it('does not pre-pick an income category while entering an expense', () => {
+    setup({ transactions: [tx('1', '2026-11-01', { description: 'Salary', type: 'income', categoryId: 'rent' })] })
+    type('Salary', screen.getByLabelText('What was this for?'))
+    expect(screen.queryByRole('radio', { checked: true, name: 'Rent' })).toBeNull()
+  })
+
+  it('confirms inside the form that "Save & add another" worked', async () => {
+    const onSave = setup()
+    type('75', amount())
+    type('Tea', screen.getByLabelText('What was this for?'))
+    fireEvent.click(screen.getByRole('button', { name: 'Save & add another' }))
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Added ₹75.00'))
+    type('5', amount())
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(onSave).toHaveBeenCalledTimes(1)
+  })
+
+  it('"More…" puts the cursor in the category search, so choosing is one more tap', () => {
+    setup()
+    fireEvent.click(screen.getByRole('button', { name: 'More…' }))
+    expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Any category' }))
+  })
+
+  it('keeps the amount focused when editing, and "+ Add a note" then moves focus to the note', () => {
+    setup({ transaction: tx('9', '2026-10-05', { description: 'Rent', accountId: 'CASH' }) })
+    expect(document.activeElement).toBe(amount())
+    fireEvent.click(screen.getByRole('button', { name: /Add a note/ }))
+    expect(document.activeElement).toBe(screen.getByLabelText('Note'))
+  })
+
+  it('edits a transaction whose account has since been closed, and keeps it selectable', async () => {
+    const closed = account('OLD', 'Old account', 'inactive')
+    const saved = tx('9', '2026-10-05', { description: 'Rent', accountId: 'OLD' })
+    const onSave = setup({ transaction: saved, accounts: [...accounts, closed] })
+    expect(screen.getByRole('radio', { name: 'Old account' }).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
+    expect(onSave.mock.calls[0][0]).toMatchObject({ id: '9', accountId: 'OLD' })
+  })
+})

@@ -27,6 +27,11 @@ describe('defaultAccountId', () => {
     expect(defaultAccountId([tx('1', '2026-11-01'), tx('2', '2026-11-05', { accountId: 'SB1' })], accounts)).toBe('SB1')
     expect(defaultAccountId([tx('2', '2026-11-05', { accountId: 'SB2' }), tx('1', '2026-11-01', { accountId: 'SB1' })], accounts)).toBe('SB1')
   })
+  it('goes by when an entry was made, so a future-dated entry is not the latest', () => {
+    const future = tx('f', '2027-03-01', { accountId: 'CASH', createdAt: '2026-11-01T00:00:00Z' })
+    const recent = tx('r', '2026-11-20', { accountId: 'SB1', createdAt: '2026-11-20T00:00:00Z' })
+    expect(defaultAccountId([future, recent], [acct('CASH'), acct('SB1')])).toBe('SB1')
+  })
   it('falls back to Cash, then the first active account, then empty', () => {
     expect(defaultAccountId([], [acct('SB1'), acct('CASH')])).toBe('CASH')
     expect(defaultAccountId([], [acct('SB1'), acct('SB2')])).toBe('SB1')
@@ -37,8 +42,14 @@ describe('defaultAccountId', () => {
 describe('categoryForDescription', () => {
   it('returns the category from the latest transaction with that description, ignoring case', () => {
     const items = [tx('1', '2026-10-01', { description: 'Milk', categoryId: 'old' }), tx('2', '2026-11-01', { description: 'milk ', categoryId: 'food' })]
-    expect(categoryForDescription(items, 'MILK')).toBe('food')
-    expect(categoryForDescription(items, 'bread')).toBeNull()
-    expect(categoryForDescription(items, '  ')).toBeNull()
+    expect(categoryForDescription(items, 'MILK', 'expense')).toBe('food')
+    expect(categoryForDescription(items, 'bread', 'expense')).toBeNull()
+    expect(categoryForDescription(items, '  ', 'expense')).toBeNull()
+  })
+
+  it('only looks at transactions of the same type', () => {
+    const items = [tx('1', '2026-11-01', { description: 'Salary', categoryId: 'pay', type: 'income' })]
+    expect(categoryForDescription(items, 'Salary', 'expense')).toBeNull()
+    expect(categoryForDescription(items, 'Salary', 'income')).toBe('pay')
   })
 })
