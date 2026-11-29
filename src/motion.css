@@ -147,7 +147,7 @@
   .nav-item:active { transform: scale(.98); }
   .nav-item svg { transition: transform var(--dur) var(--ease-spring); }
   .data-table tbody tr { transition: background-color var(--dur-fast); }
-  .data-table tbody tr:hover { background: var(--bg-f7faf7); }
+  .data-table tbody tr:hover { background: var(--surface-subtle); }
   @media (hover: hover) and (pointer: fine) {
     .button-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--glow), 0 6px 16px rgba(0, 0, 0, .08); }
     .nav-item:hover svg { transform: scale(1.12) rotate(-4deg); }

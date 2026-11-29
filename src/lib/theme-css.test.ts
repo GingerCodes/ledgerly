@@ -22,8 +22,8 @@ const auroraDark = block(auroraCss, ":root[data-palette='aurora'][data-theme='da
 
 describe('theme files', () => {
   it('define every colour token for every palette and mode, so no theme can miss one', () => {
-    const colourTokens = [...classicLight.keys()].filter((name) => /^--(bg|ln|tx)-/.test(name))
-    expect(colourTokens.length).toBeGreaterThan(100)
+    const colourTokens = [...classicLight.keys()].filter((name) => /^--(surface|text|border)(-|$)/.test(name))
+    expect(colourTokens.length).toBeGreaterThan(40)
     for (const [label, tokens] of [['classic dark', classicDark], ['aurora light', auroraLight], ['aurora dark', auroraDark]] as const) {
       const missing = colourTokens.filter((name) => !tokens.has(name))
       expect(missing, `${label} is missing ${missing.slice(0, 5).join(', ')}`).toEqual([])
@@ -51,6 +51,25 @@ const contrast = (a: string, b: string) => {
   const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (high + 0.05) / (low + 0.05)
 }
+
+describe('colour tokens in the stylesheets', () => {
+  const sheets = ['styles/base.css', 'styles/shell.css', 'styles/overview.css', 'styles/transactions.css', 'styles/reports.css', 'styles/accounts.css', 'styles/settings.css', 'styles/auth.css', 'index.css', 'landing.css', 'motion.css'].map(read).join('\n')
+  const defined = new Set([...classicLight.keys()].filter((name) => /^--(surface|text|border)(-|$)/.test(name)))
+  const used = new Set([...sheets.matchAll(/var\((--(?:surface|text|border)(?:-[\w]+)*)\)/g)].map((match) => match[1]))
+
+  it('only use tokens that exist', () => {
+    expect([...used].filter((name) => !defined.has(name))).toEqual([])
+  })
+
+  it('leave no token defined but unused, so the palette does not collect dead colours', () => {
+    expect([...defined].filter((name) => !used.has(name))).toEqual([])
+  })
+
+  it('are named by role, never by a hex value', () => {
+    expect(sheets).not.toMatch(/--(?:tx|bg|ln)-[0-9a-f]{3,6}\b/)
+    expect([...classicLight.keys()].filter((name) => /^--(?:tx|bg|ln)-[0-9a-f]{3,6}$/.test(name))).toEqual([])
+  })
+})
 
 describe('Aurora contrast (WCAG AA, 4.5:1)', () => {
   for (const [label, tokens] of [['light', auroraLight], ['dark', auroraDark]] as const) {

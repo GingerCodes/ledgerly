@@ -29,8 +29,8 @@
     --gradient-primary: var(--green);
     --glow: 0 2px 6px rgba(34, 86, 62, .12);
     --card-accent: var(--paper);
-    --positive: var(--tx-315f44);
-    --positive-bg: var(--bg-eef6f0);
+    --positive: var(--text-brand);
+    --positive-bg: var(--surface-brand-tint);
     --chart-1: #245c48;
     --chart-2: #589368;
     --chart-3: #c9a227;
@@ -93,6 +93,6 @@
     outline: 3px solid rgba(47, 119, 87, 0.24);
     outline-offset: 2px;
   }
-  ::selection { color: var(--tx-163d2d); background: var(--bg-d7ecde); }
+  ::selection { color: var(--text-brand-strong); background: var(--surface-brand-3); }
   #root { min-height: 100vh; }
 }
