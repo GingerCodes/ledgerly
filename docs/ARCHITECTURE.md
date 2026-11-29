@@ -126,6 +126,7 @@ All amounts are integer paise. `accountBalances(accounts, movements, deposits, a
 - Passwords are handled by Supabase Auth; Google sign-in via OAuth (the app returns to `/`).
 - CSV export escapes formula-looking cells; import strips the escape. Backups are AES-256-GCM encrypted with a user passphrase.
 - Analytics: Tag Manager loads only after the user clicks Allow; only fixed screen paths are sent.
+- Error tracking: Sentry (`src/lib/monitoring.ts`), started only when `VITE_SENTRY_DSN` is set and loaded as its own chunk. Always on when configured, so every event goes through `scrubEvent` (`src/lib/scrub.ts`): no user, request details, extra data or breadcrumbs, no traces or replay, amounts/account numbers/emails/long numbers masked in messages, URLs reduced to the path. `ErrorBoundary` reports through `reportError`. Source maps are uploaded only when `SENTRY_AUTH_TOKEN` is set. The CSP allows the Sentry ingest hosts.
 - Account deletion calls `finance_delete_account`, which deletes the auth user and cascades to all finance tables.
 
 ## 8. Testing strategy
@@ -145,7 +146,7 @@ Nothing talks to a real Supabase project in tests. The SQL functions themselves 
 - **Pull requests** run `.github/workflows/checks.yml` (lint, type check, unit tests, e2e). Enforcing it before merge is a repository branch-protection setting.
 - **Merging to `main`** runs `.github/workflows/deploy-vercel.yml`: the same shared steps (`.github/actions/verify`), then `vercel deploy --prod` (Vercel builds remotely because the Supabase variables are Sensitive), then a GitHub release tagged `vYYYY.MM.DD-N`. The tag and commit show in the app footer.
 - **Migrations** are applied by hand in the Supabase SQL editor after the app deploys (see the rule in `CLAUDE.md`).
-- **Monitoring:** none beyond opt-in page-view analytics and the host dashboards.
+- **Monitoring:** Sentry error reports (when configured, anonymous and scrubbed), opt-in page-view analytics, and the host dashboards. Configure alerts and a short retention in the Sentry project (README).
 
 ## 10. Known limits and technical debt
 
