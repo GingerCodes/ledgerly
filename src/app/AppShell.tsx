@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { ChevronRight, LockKeyhole, LogOut, Menu } from 'lucide-react'
 import { type Transaction, type TransactionInput } from '../domain/models'
@@ -6,19 +6,22 @@ import { AddMenu, type AddKind } from '../components/AddMenu'
 import { Logo } from '../components/Logo'
 import { MobileMenu } from '../components/MobileMenu'
 import { Notice } from '../components/Notice'
-import { AccountsPage } from '../features/accounts/AccountsPage'
 import { OverviewPage } from '../features/overview/OverviewPage'
-import { ReportsPage } from '../features/reports/ReportsPage'
 import { useExpenseReport } from '../features/reports/useExpenseReport'
-import { SettingsPage } from '../features/settings/SettingsPage'
 import { ModalDialog } from '../components/ModalDialog'
 import { TransactionForm } from '../features/transactions/TransactionForm'
 import { TransactionsPage } from '../features/transactions/TransactionsPage'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { currentPeriodYear, makePeriod, type PeriodMode } from '../lib/period'
 import { trackPageView } from '../lib/analytics'
 import { appVersion } from '../lib/version'
 import { useFinance, useFinanceQuery } from './finance-context'
 import { menuSections, pageTitle, sectionOf, sections, type Section } from './navigation'
+
+// Screens that are not the first thing people see load on demand.
+const AccountsPage = lazy(() => import('../features/accounts/AccountsPage').then((module) => ({ default: module.AccountsPage })))
+const ReportsPage = lazy(() => import('../features/reports/ReportsPage').then((module) => ({ default: module.ReportsPage })))
+const SettingsPage = lazy(() => import('../features/settings/SettingsPage').then((module) => ({ default: module.SettingsPage })))
 
 export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, yearView, onUpdateYearView }: {
   /** Name for the top bar (falls back to the email). */
@@ -130,6 +133,8 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
         <main className="page-content">
           <Notice error={notice.error} success={notice.success} />
           <div className="page-transition" key={activeSection?.id ?? pathname}>
+          <ErrorBoundary inline resetKey={pathname}>
+          <Suspense fallback={<div className="page-loading" role="status"><span>Loading…</span><div className="loading-bar" aria-hidden="true" /></div>}>
           <Routes>
             <Route path="/overview" element={<OverviewPage onNavigate={(section: Section) => navigate(`/${section}`)} onEditTransaction={(transaction) => showForm(transaction)} />} />
             <Route path="/transactions" element={<TransactionsPage period={period} onYearChange={setYear} onOpenForm={showForm} />} />
@@ -140,6 +145,8 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
             <Route path="/settings/:tab" element={<SettingsPage fullName={fullName} email={email} onSaveName={onUpdateName} yearView={yearView} onSaveYearView={onUpdateYearView} onSignOut={() => void signOut()} onAccountDeleted={() => onSignOut({ local: true })} />} />
             <Route path="*" element={<Navigate to="/overview" replace />} />
           </Routes>
+          </Suspense>
+          </ErrorBoundary>
           </div>
         </main>
         <footer className="app-footer"><span>Ledgerly · Personal Finance Tracker · <span title="Release and commit this build was made from">{appVersion}</span></span><span><LockKeyhole size={13} /> Stored in your private account</span></footer>

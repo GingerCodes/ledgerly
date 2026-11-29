@@ -1013,3 +1013,10 @@ button.auth-switch, a.auth-switch { display: inline-flex; align-items: center; j
 .chips-group { display: contents; }
 .modal-content:focus { outline: none; }
 .txn-added { flex: 1 1 100%; margin: 0; color: var(--positive); font-size: 14px; font-weight: 600; }
+
+/* Shown by ErrorBoundary and while a code-split screen downloads. */
+.error-screen { display: grid; min-height: 100vh; align-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; color: var(--tx-293a30); }
+.error-card { display: grid; gap: 10px; margin: 16px 0; padding: 22px; border: 1px solid var(--ln-dfe9e1); border-radius: 11px; background: var(--bg-ffffff); box-shadow: var(--shadow); color: var(--tx-293a30); }
+.error-screen p, .error-card p { max-width: 460px; margin: 0; color: var(--tx-526258); font-size: 15px; line-height: 1.5; }
+.error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+.page-loading { display: grid; min-height: 40vh; align-content: center; justify-items: center; gap: 12px; color: var(--tx-526258); font-size: 14px; }

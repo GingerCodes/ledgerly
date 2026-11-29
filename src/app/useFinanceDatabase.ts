@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { FinanceDatabase } from '../data/finance-database'
+import type { FinanceDatabase } from '../data/finance-database'
 
 /** Opens the signed-in user's finance database and closes it again on sign-out. */
 export function useFinanceDatabase(supabase: SupabaseClient | null, userId: string | undefined) {
@@ -12,7 +12,8 @@ export function useFinanceDatabase(supabase: SupabaseClient | null, userId: stri
     if (!supabase || !userId) return
 
     let active = true
-    FinanceDatabase.open(supabase, userId).then((opened) => {
+    // The database engine (sql.js) is a large download, so it is only loaded once there is a signed-in user.
+    import('../data/finance-database').then(({ FinanceDatabase }) => FinanceDatabase.open(supabase, userId)).then((opened) => {
       if (active) {
         databaseRef.current = opened
         setDatabase(opened)

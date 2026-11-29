@@ -5,6 +5,19 @@ import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig({
   // Expose SB_URL and SB_ANON_KEY (no VITE_ prefix) to the client bundle.
   envPrefix: ['VITE_', 'SB_'],
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change far less often than the app, so keeping them in their own files lets browsers (and the offline cache) reuse them across deploys.
+        manualChunks: (id) => {
+          if (!id.includes('node_modules')) return undefined
+          if (/node_modules\/(react|react-dom|react-router|scheduler)\//.test(id)) return 'react'
+          if (id.includes('@supabase')) return 'supabase'
+          return undefined
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
