@@ -17,6 +17,7 @@
     "e2e:visual:update": "E2E_VISUAL=1 playwright test visual --update-snapshots"
   },
   "dependencies": {
+    "@sentry/react": "^11.20.0",
     "@supabase/supabase-js": "^2.119.2",
     "lucide-react": "^0.468.0",
     "papaparse": "^5.5.3",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@playwright/test": "~1.65.1",
+    "@sentry/vite-plugin": "^11.20.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
     "@types/node": "^26.6.6",

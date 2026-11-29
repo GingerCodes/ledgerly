@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { isChunkLoadError } from '../lib/chunk-error'
+import { reportError } from '../lib/report-error'
 
 interface Props {
   children: ReactNode
@@ -27,6 +28,7 @@ export class ErrorBoundary extends Component<Props, { error: Error | null; reset
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Ledgerly hit an unexpected error', error, info.componentStack)
+    reportError(error, info.componentStack ?? undefined)
   }
 
   render() {

@@ -32,7 +32,7 @@ export const PRIVACY: LegalDocument = {
       list: [
         'Ledgerly stores the information you enter so that it can display it back to you across your devices. It is not used for any other purpose.',
         'Ledgerly does not display advertising and does not sell personal information.',
-        'Usage analytics are disabled unless you opt in, and they never include your name, email address, amounts or descriptions.',
+        'Usage analytics are disabled unless you opt in. Error reports, which help us fix problems, are anonymous. Neither ever includes your name, email address, amounts or descriptions.',
         'You can export your data and permanently delete your account and all associated data yourself at any time.',
       ],
     },
@@ -72,6 +72,7 @@ export const PRIVACY: LegalDocument = {
         '[Supabase](https://supabase.com/privacy) hosts the database and provides authentication. Your account and finances are stored here.',
         '[Vercel](https://vercel.com/legal/privacy-policy) hosts the website and application files.',
         '[Google](https://policies.google.com/privacy) provides "Continue with Google" if you choose to use it, and Google Analytics if you opt in (see below).',
+        '[Sentry](https://sentry.io/privacy/) receives anonymous error reports (see below).',
       ],
     },
     {
@@ -79,6 +80,14 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         'Analytics are off by default. No analytics script is loaded and nothing is sent until you select Allow on the "Help improve Ledgerly?" banner. If you opt in, Ledgerly reports which screen was opened (for example /overview) to Google Analytics so that the maintainers can understand which features are used. It never sends your name, email address, user identifier, amounts, descriptions or account details. As with any website visit, Google also receives technical information such as your IP address, browser and device.',
         'You can withdraw consent at any time under Settings → Account → Usage analytics.',
+      ],
+    },
+    {
+      heading: 'Error reporting',
+      paragraphs: [
+        'When something breaks in the app, Ledgerly sends an anonymous error report to Sentry so that the problem can be found and fixed. This is on for everyone and is not tied to the analytics choice.',
+        'A report contains the type of error and its message, the technical stack trace, the screen where it happened (for example /reports, never the part of an address after the question mark), the app version, and your browser, operating system and device type. Before a report leaves your browser, amounts, account numbers, email addresses and long numbers are removed from the message. A report never contains your name, email address, user identifier, amounts, descriptions or notes, and the app sends no session recordings, performance traces or activity trails.',
+        'As with any online service, Sentry receives technical details such as an IP address when a report arrives. We configure our Sentry project not to store IP addresses and to keep reports only for a limited period.',
       ],
     },
     {

@@ -122,7 +122,7 @@ Status: **Shipped**, **Planned**, **Idea**.
 - **Performance:** first screen quick on a mid-range phone; heavy code (the database engine, Reports, Accounts, Settings) loads on demand. Designed comfortably for tens of thousands of transactions; beyond that see the scale notes in `docs/ARCHITECTURE.md`.
 - **Accessibility:** keyboard operable, visible focus, 44px touch targets on phones, reduced-motion support, Aurora text contrast of at least 4.5:1.
 - **Compatibility:** current Chrome, Edge, Safari and Firefox; installable on Android and iOS.
-- **Reliability:** a failed save never leaves local and server data out of step; stale clients are refused rather than allowed to overwrite newer columns.
+- **Reliability:** a failed save never leaves local and server data out of step; stale clients are refused rather than allowed to overwrite newer columns; crashes are reported anonymously (Sentry, scrubbed of anything the user entered) so they can be fixed.
 - **Operations:** deploys only from `main` after lint, type check, unit tests and end-to-end tests pass; releases are tagged.
 
 ## 8. Backlog and open items

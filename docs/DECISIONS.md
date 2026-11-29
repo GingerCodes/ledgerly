@@ -77,3 +77,7 @@ Means: Terms separate the code licence from the hosted-service terms; issues are
 **D23. Analytics are opt-in and carry only fixed screen paths.** Tag Manager does not load until the user clicks Allow; no names, emails, amounts or descriptions are ever sent.
 
 **D24. Privacy, Terms and Support are plain pages in the app (content in `src/features/legal/content.ts`)** so they are versioned with the code and tested against the product's real behaviour.
+
+**D25. Error tracking with Sentry, always on when configured, with strict scrubbing.**
+Why: an app people entrust with their money must learn about crashes without users having to report them. Opt-in reporting would miss most errors; reports that could carry financial detail would break the privacy promise.
+Means: the SDK starts only when a DSN is configured (so forks, tests and local runs send nothing) and loads as a separate chunk. Every event is scrubbed in `beforeSend` (no user, request data, breadcrumbs or extra data; amounts, account numbers, emails and long numbers masked; URLs reduced to the path); there are no traces and no replay. The Privacy Policy discloses it, and the Sentry project must have "Prevent Storing of IP Addresses" on. Tied to this: never put financial detail in an error message.

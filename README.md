@@ -79,6 +79,22 @@ The workflow limits secrets to the steps that use them, does not persist git cre
 - Use only the built-in GA4 tags. Do not add Custom HTML tags or Custom JavaScript variables (the Content-Security-Policy also blocks inline scripts, so such tags would not work).
 - Review each version in Preview before publishing.
 
+## Error tracking with Sentry (optional)
+
+Ledgerly can report uncaught errors, and errors caught by its error screens, to [Sentry](https://sentry.io). It is **off unless a DSN is configured**, so local development, forks and tests send nothing.
+
+1. In Sentry create a project (platform: Browser / React) and copy its DSN. The DSN is public, not a secret.
+2. In the Vercel project add `VITE_SENTRY_DSN` as a Production environment variable, then redeploy.
+3. In the Sentry project settings turn on **Prevent Storing of IP Addresses** and keep **Data Scrubber** and **Use Default Scrubbers** on (a second line of defence behind what the app already removes). Pick a short data-retention period.
+4. Optional, for readable stack traces: create a Sentry auth token (scopes `project:releases` and `org:read`) and add `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` as Vercel Production variables. When the token is present the build creates source maps, uploads them to Sentry under the release tag, and deletes them from the output; without it the build is unchanged.
+
+What is sent, and what is not (see `src/lib/monitoring.ts` and `src/lib/scrub.ts`, both tested):
+- Sent: the error type and message with amounts, account numbers, emails and any number of three or more digits masked, the stack trace, the screen's path (never the query or hash), the app version (the release tag), and the browser, operating system and device type.
+- Never sent: names, emails, user ids, amounts, descriptions, request data, cookies, breadcrumbs, performance traces or session replays.
+- Expected noise is ignored (offline network errors, browser-extension errors, a new version being deployed while a page is open).
+- The Content-Security-Policy in `vercel.json` allows the Sentry ingest hosts (`*.ingest.sentry.io`, `*.ingest.us.sentry.io`, `*.ingest.de.sentry.io`); if your project uses another host, add it to `connect-src`.
+- Error reports are always on when a DSN is set (there is no opt-in), so the Privacy Policy discloses them.
+
 ## Google Analytics through Tag Manager (optional)
 
 Page-view analytics is off unless you set `VITE_GTM_ID` to a Google Tag Manager container ID such as `GTM-XXXXXXX` (it is public, not a secret). For the deployed app add it as a Production environment variable in the Vercel project; for local development put it in `.env.local`.
