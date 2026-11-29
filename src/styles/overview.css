@@ -3,12 +3,27 @@
   .metric-card { border: 1px solid var(--border-subtle); border-radius: 11px; background: var(--paper); box-shadow: var(--shadow); }
   .metric-card { min-height: 129px; padding: 16px 16px 14px; }
   .metric-label { display: flex; min-height: 25px; align-items: center; gap: 8px; color: var(--text-neutral-5); font-weight: 600; }
-  .metric-card > strong { display: block; overflow: hidden; margin: 12px 0 6px; color: var(--text-body); font-size: clamp(17px, 1.8vw, 22px); font-weight: 700; letter-spacing: -.7px; text-overflow: ellipsis; white-space: nowrap; }
+  .metric-card > strong, .net-worth-summary > strong { display: block; overflow: hidden; margin: 12px 0 6px; color: var(--text-body); font-size: clamp(17px, 1.8vw, 22px); font-weight: 700; letter-spacing: -.7px; text-overflow: ellipsis; white-space: nowrap; }
   .metric-icon { display: inline-grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border-radius: 9px; }
   .metric-icon.green { background: var(--surface-brand-tint); }
   .metric-icon.coral { background: var(--surface-danger-tint); }
   .metric-icon.blue { background: var(--surface-info-tint); }
   .metric-icon.purple { background: var(--surface-accent-1); }
+  .metric-card.net-worth-card { display: grid; grid-column: span 2; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px; }
+  .net-worth-summary { min-width: 0; }
+  .net-worth-summary > strong { white-space: normal; overflow-wrap: anywhere; }
+  .net-worth-breakdown { min-width: 0; padding-left: 16px; border-left: 1px solid var(--border-subtle); }
+  .net-worth-toggle { display: none; }
+  .net-worth-breakdown-title { color: var(--text-muted); font-size: 12px; }
+  .net-worth-breakdown dl { margin: 6px 0 0; }
+  .net-worth-breakdown dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; padding: 8px 0; font-size: 12px; }
+  .net-worth-breakdown dl > div + div { border-top: 1px solid var(--border-subtle); }
+  .net-worth-breakdown dt { display: flex; align-items: center; gap: 6px; color: var(--text-muted); }
+  .net-worth-breakdown dd { min-width: 0; margin: 0; color: var(--text-body); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+  .balance-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; }
+  .balance-dot.cash { background: var(--text-brand); }
+  .balance-dot.savings { background: var(--text-info); }
+  .balance-dot.deposits { background: var(--text-accent-1); }
   .dashboard-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 15px; margin-bottom: 15px; }
   .balance-row { display: flex; min-height: 58px; align-items: center; gap: 11px; border-top: 1px solid var(--border-neutral-4); }
   .balance-name { min-width: 0; flex: 1; }
@@ -28,22 +43,23 @@
   @media (max-width: 760px) {
     .metric-grid { gap: 9px; }
     .metric-card { padding: 12px; }
-    .metric-card > strong { margin-top: 9px; font-size: 21px; }
-    .metric-card.has-spark { grid-column: 1 / -1; }
-    .metric-card.has-spark > strong { font-size: 26px; }
-    .metric-card.metric-wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 12px; min-height: 0; }
-    .metric-card.metric-wide > .metric-label { grid-column: 1 / -1; }
-    .metric-card.metric-wide > strong { margin-bottom: 0; }
-    .metric-card.metric-wide > small { padding-bottom: 2px; text-align: right; }
+    .metric-card > strong, .net-worth-summary > strong { margin-top: 9px; font-size: 21px; }
+    .metric-card.net-worth-card { grid-column: 1 / -1; }
+    .net-worth-summary > strong { font-size: 26px; }
     .metric-icon { width: 27px; height: 27px; flex-basis: 27px; }
     .dashboard-grid { grid-template-columns: 1fr; gap: 10px; }
   }
   @media (max-width: 420px) {
-    .metric-card > strong { font-size: 20px; }
+    .metric-card > strong, .net-worth-summary > strong { font-size: 20px; }
+    .metric-card.net-worth-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .net-worth-breakdown { padding: 0; border-top: 1px solid var(--border-subtle); border-left: 0; }
+    .net-worth-toggle { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border: 0; color: var(--text-brand); background: transparent; font: inherit; font-size: 13px; font-weight: 600; }
+    .net-worth-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .net-worth-breakdown-content { padding-top: 6px; }
+    .net-worth-toggle[aria-expanded="false"] + .net-worth-breakdown-content { display: none; }
   }
   .balance-name { overflow-wrap: anywhere; }
   .metric-card { position: relative; overflow: hidden; }
-  .metric-card.has-spark > :not(.sparkline) { position: relative; }
   .sparkline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .sparkline-area { fill: url(#spark-fade); }
   .sparkline-line { fill: none; stroke: var(--spark-line); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
@@ -59,7 +75,7 @@
   .upcoming-panel .balance-name small { overflow: visible; text-overflow: clip; white-space: normal; }
   .metric-card { border-color: var(--border-neutral-1); box-shadow: 0 1px 2px rgba(30, 50, 40, .06), 0 4px 14px rgba(30, 50, 40, .08); }
   .sparkline-line { stroke: var(--spark-color); stroke-opacity: .8; stroke-width: 2.5; }
-  .metric-card.has-spark { background: var(--card-accent); }
+  .metric-card.net-worth-card { background: var(--card-accent); }
   .upcoming-panel .upcoming-none { margin: 0 0 6px; color: var(--text-muted); font-size: 13px; }
   .upcoming-panel .upcoming-group { margin: 8px 0 0; color: var(--text-muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .upcoming-panel .balance-row { min-height: 44px; }
@@ -68,7 +84,8 @@
 }
 
 @layer app {
-  .app-shell .metric-card > strong {
+  .app-shell .metric-card > strong,
+  .app-shell .net-worth-summary > strong {
     font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
   }
   .app-shell .metric-label,
@@ -101,9 +118,9 @@
     .app-shell .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .app-shell .metric-card { min-height: 0; }
   }
-  .app-shell .metric-card > .delta { display: block; color: var(--text-muted); font-size: 12px; white-space: normal; }
-  .app-shell .metric-card > .delta.good { color: var(--positive); font-weight: 600; }
-  .app-shell .metric-card > .delta.bad { color: var(--text-danger); font-weight: 600; }
+  .app-shell .metric-card > .delta, .app-shell .net-worth-summary > .delta { display: block; color: var(--text-muted); font-size: 12px; white-space: normal; }
+  .app-shell .metric-card > .delta.good, .app-shell .net-worth-summary > .delta.good { color: var(--positive); font-weight: 600; }
+  .app-shell .metric-card > .delta.bad, .app-shell .net-worth-summary > .delta.bad { color: var(--text-danger); font-weight: 600; }
   .app-shell .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (max-width: 760px) {
     .app-shell .summary-grid { grid-template-columns: 1fr; }
