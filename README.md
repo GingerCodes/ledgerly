@@ -117,7 +117,7 @@ Page-view analytics is off unless you set `VITE_GTM_ID` to a Google Tag Manager 
 - Choose a colour theme and a mode in Settings → Account → Theme: **Classic** (green) or **Aurora** (indigo, violet and mint, with gradients and soft glow), each in **Light**, **Dark** or **Match device**. The choices are saved on the device (browser storage) and applied before the page paints, so there is no flash of the wrong colours.
 - Layouts are responsive: on phones the bottom bar holds Overview, Transactions and Reports, a hamburger button in the top bar opens a menu with Accounts and Settings, and transaction tables become cards. Sign out and the signed-in name sit at the bottom of the sidebar in a browser, and in Settings → Account in the installed app and on phones.
 
-See [PLAN.md](./PLAN.md) for the data model, workflows, and architecture, and [SESSION_CONTEXT.md](./SESSION_CONTEXT.md) for the current implementation notes.
+Project documentation: [CLAUDE.md](./CLAUDE.md) (rules and workflow for contributors and AI assistants), [docs/PRD.md](./docs/PRD.md) (product requirements), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DESIGN.md](./docs/DESIGN.md) (design system), [docs/DECISIONS.md](./docs/DECISIONS.md) (why things are the way they are), [SESSION_CONTEXT.md](./SESSION_CONTEXT.md) (detailed implementation notes) and the original [PLAN.md](./PLAN.md).
 
 ## Project structure
 
