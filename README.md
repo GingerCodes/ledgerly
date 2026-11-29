@@ -79,9 +79,9 @@ The workflow limits secrets to the steps that use them, does not persist git cre
 - Use only the built-in GA4 tags. Do not add Custom HTML tags or Custom JavaScript variables (the Content-Security-Policy also blocks inline scripts, so such tags would not work).
 - Review each version in Preview before publishing.
 
-## Error tracking with Sentry (optional)
+## Error and performance tracking with Sentry (optional)
 
-Ledgerly can report uncaught errors, and errors caught by its error screens, to [Sentry](https://sentry.io). It is **off unless a DSN is configured**, so local development, forks and tests send nothing.
+Ledgerly can report uncaught errors, errors caught by its error screens, and a sample of performance traces to [Sentry](https://sentry.io). It is **off unless a DSN is configured**, so local development, forks and tests send nothing.
 
 1. In Sentry create a project (platform: Browser / React) and copy its DSN. The DSN is public, not a secret.
 2. In the Vercel project add `VITE_SENTRY_DSN` as a Production environment variable, then redeploy.
@@ -89,11 +89,12 @@ Ledgerly can report uncaught errors, and errors caught by its error screens, to 
 4. Optional, for readable stack traces: create a Sentry auth token (scopes `project:releases` and `org:read`) and add `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` as Vercel Production variables. When the token is present the build creates source maps, uploads them to Sentry under the release tag, and deletes them from the output; without it the build is unchanged.
 
 What is sent, and what is not (see `src/lib/monitoring.ts` and `src/lib/scrub.ts`, both tested):
-- Sent: the error type and message with amounts, account numbers, emails and any number of three or more digits masked, the stack trace, the screen's path (never the query or hash), the app version (the release tag), and the browser, operating system and device type.
-- Never sent: names, emails, user ids, amounts, descriptions, request data, cookies, breadcrumbs, performance traces or session replays.
+- Traces: page loads, moves between screens (named by route, for example `/reports`) and the requests to Supabase, as spans. In production one in ten is sampled (`PRODUCTION_TRACE_RATE` in `src/lib/monitoring.ts`); in `npm run dev` with a DSN every trace is sent and tagged `development`, so only put the DSN in `.env.local` when you want to test tracing. No click or interaction spans, no trace headers on any request, no session replay. Streamed spans are scrubbed by `scrubSpan` (an allow-list of attributes; addresses lose their query and hash).
+- Sent in an error report: the error type and message with amounts, account numbers, emails and any number of three or more digits masked, the stack trace, the screen's path (never the query or hash), the app version (the release tag), and the browser, operating system and device type.
+- Never sent: names, emails, user ids, amounts, descriptions, request data, headers, cookies, breadcrumbs, interaction spans or session replays.
 - Expected noise is ignored (offline network errors, browser-extension errors, a new version being deployed while a page is open).
 - The Content-Security-Policy in `vercel.json` allows the Sentry ingest hosts (`*.ingest.sentry.io`, `*.ingest.us.sentry.io`, `*.ingest.de.sentry.io`); if your project uses another host, add it to `connect-src`.
-- Error reports are always on when a DSN is set (there is no opt-in), so the Privacy Policy discloses them.
+- Error and performance reports are always on when a DSN is set (there is no opt-in), so the Privacy Policy discloses them, including the trace sampling.
 
 ## Google Analytics through Tag Manager (optional)
 

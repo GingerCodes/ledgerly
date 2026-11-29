@@ -50,7 +50,7 @@ describe('privacy, terms and support pages', () => {
 
   it('the privacy page names who handles the data, how to delete it, and that analytics need consent', () => {
     const text = JSON.stringify(PRIVACY)
-    for (const needed of ['Supabase', 'Vercel', 'Google', 'Sentry', 'Delete my account', 'Allow', 'never sends your name', 'anonymous error report', 'never contains your name']) expect(text).toContain(needed)
+    for (const needed of ['Supabase', 'Vercel', 'Google', 'Sentry', 'Delete my account', 'Allow', 'never sends your name', 'anonymous error report', 'never contains your name', 'about one in ten', 'no record of what you tap or type']) expect(text).toContain(needed)
   })
 
   it('the terms say plainly that nothing is promised and that it can change or stop', () => {

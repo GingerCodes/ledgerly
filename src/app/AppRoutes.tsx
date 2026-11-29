@@ -1,9 +1,10 @@
 import { useEffect, type ReactNode } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router'
+import { Navigate, Route, useLocation } from 'react-router'
 import { LandingPage } from '../features/landing/LandingPage'
 import { PRIVACY, SUPPORT, TERMS } from '../features/legal/content'
 import { LegalPage } from '../features/legal/LegalPage'
 import { clearAfterLogin, peekAfterLogin, safePath } from '../lib/afterLogin'
+import { trackedRoutes } from '../lib/tracked-routes'
 
 function Home({ signedIn, standalone }: { signedIn: boolean; standalone: boolean }) {
   const after = signedIn ? peekAfterLogin() : null
@@ -37,6 +38,9 @@ export function AppRoutes({ signedIn, standalone, authScreen, privateApp }: {
   authScreen: (mode: 'sign-in' | 'sign-up') => ReactNode
   privateApp: ReactNode
 }) {
+  // Fixed before the first render (see tracked-routes.ts), so this is the same component every time.
+  const Routes = trackedRoutes()
+  /* oxlint-disable react/static-components */
   return (
     <Routes>
       <Route path="/" element={<Home signedIn={signedIn} standalone={standalone} />} />
@@ -48,4 +52,5 @@ export function AppRoutes({ signedIn, standalone, authScreen, privateApp }: {
       <Route path="*" element={<RequireSignIn signedIn={signedIn}>{privateApp}</RequireSignIn>} />
     </Routes>
   )
+  /* oxlint-enable react/static-components */
 }
