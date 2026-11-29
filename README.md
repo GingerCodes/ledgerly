@@ -55,11 +55,13 @@ Production is deployed only by the GitHub Action in [`.github/workflows/deploy-v
 3. In the GitHub repository, open Settings → Secrets and variables → Actions:
    - Add `VERCEL_TOKEN` as a repository secret. Create the token in your Vercel account settings with access to the project's team.
    - Add `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as repository variables, using the `orgId` and `projectId` from `.vercel/project.json`.
-4. Merge to `main` to deploy. The workflow runs lint and tests, then runs `vercel deploy --prod` (Vercel builds the project), then creates a GitHub release tagged `vYYYY.MM.DD-<run number>`. A deploy runs for every merge, but a queued run is cancelled when a newer one is waiting; the newest run always contains all merged changes.
+4. Merge to `main` to deploy. The workflow runs the checks (lint, type check, unit tests and the Playwright end-to-end tests), then runs `vercel deploy --prod` (Vercel builds the project), then creates a GitHub release tagged `vYYYY.MM.DD-<run number>`. A deploy runs for every merge, but a queued run is cancelled when a newer one is waiting; the newest run always contains all merged changes.
 5. The tag and commit are passed to the build as `VITE_RELEASE_TAG` and `VITE_COMMIT_SHA` and shown in the footer (for example `v2026.11.27-26 · 1d347f9`; local builds show `dev`).
 6. In Supabase Authentication URL Configuration, set the deployed app URL as the Site URL and allow the deployed URL as a redirect URL. Google sign-in always returns to `/` (the app then redirects to `/overview`), so only the root URL needs to be on the allow list.
    `vercel.json` rewrites every path that is not a file to `index.html`, which is what makes deep links such as `/settings/account` work on a refresh.
 7. Run any new SQL migration in Supabase **before** merging the change that needs it, because the merge deploys immediately.
+
+**Pull request checks.** [`.github/workflows/checks.yml`](./.github/workflows/checks.yml) runs the same checks on every pull request, so a problem shows up before the merge instead of stopping the deploy afterwards. Both workflows use the shared steps in [`.github/actions/verify`](./.github/actions/verify/action.yml). It uses no secrets. To make it a rule, turn on *Require status checks to pass before merging* for `main` in the repository's branch protection settings and select the **Checks** job.
 
 The workflow limits secrets to the steps that use them, does not persist git credentials after checkout, and pins the Vercel CLI version.
 

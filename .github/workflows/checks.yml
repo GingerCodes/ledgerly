@@ -1,0 +1,32 @@
+name: Checks
+
+# Runs on every pull request, so problems show up before a merge (merging to main deploys to production).
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true # a newer push to the same pull request replaces the older run
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # No secrets are used here, so this is safe to run for pull requests from forks too.
+      - name: Verify
+        uses: ./.github/actions/verify
