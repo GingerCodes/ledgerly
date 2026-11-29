@@ -46,7 +46,7 @@ docs/             PRD, architecture, design system, decisions
 **Secrets and privacy**
 - Never read, print, copy or commit `.env*` values, backups, CSV exports or auth tokens (the settings deny reading them). The Supabase anon key is public by design; a service-role key must never appear in frontend code.
 - The repository is public. No personal emails, names or private details in code, docs, commits or PR text.
-- Error reports (Sentry) are always on when a DSN is set, so nothing financial may ever reach them: `src/lib/scrub.ts` is the guard (tested). Never put amounts, names, emails or descriptions in an error message you throw or log, report caught errors through `reportError` (`src/lib/report-error.ts`), and never import `@sentry/react` outside `src/lib/monitoring.ts`.
+- Error reports and performance traces (Sentry) are always on when a DSN is set, so nothing financial may ever reach them: `src/lib/scrub.ts` (`scrubEvent` for errors, `scrubSpan` for trace spans, an attribute allow-list) is the guard (tested). Spans are streamed, so scrub in `beforeSendSpan`, not `beforeSendTransaction`. Do not set span attributes from user data. Never put amounts, names, emails or descriptions in an error message you throw or log, report caught errors through `reportError` (`src/lib/report-error.ts`), and never import `@sentry/react` outside `src/lib/monitoring.ts`.
 - `src/features/legal/content.ts` (Privacy, Terms, Support) must stay true to what the app does (analytics only after consent, what is stored, deletion). A test guards the main facts and that no email or phone number appears.
 
 **Frontend**

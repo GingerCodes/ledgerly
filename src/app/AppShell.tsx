@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, NavLink, Route, useLocation, useNavigate } from 'react-router'
 import { ChevronRight, LockKeyhole, LogOut, Menu } from 'lucide-react'
 import { type Transaction, type TransactionInput } from '../domain/models'
 import { AddMenu, type AddKind } from '../components/AddMenu'
@@ -16,6 +16,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary'
 import { currentPeriodYear, makePeriod, type PeriodMode } from '../lib/period'
 import { trackPageView } from '../lib/analytics'
 import { appVersion } from '../lib/version'
+import { trackedRoutes } from '../lib/tracked-routes'
 import { useFinance, useFinanceQuery } from './finance-context'
 import { menuSections, pageTitle, sectionOf, sections, type Section } from './navigation'
 
@@ -42,6 +43,7 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
   const startWith = (locationState as { add?: 'account' | 'deposit' } | null)?.add
   const navigate = useNavigate()
   const mode = yearView
+  const Routes = trackedRoutes() // the same component for the whole session (see tracked-routes.ts)
   const [year, setYear] = useState(() => currentPeriodYear(mode))
   // Changing the preference moves every year-based view to the current period of the new kind.
   const [shownMode, setShownMode] = useState(mode)
@@ -136,6 +138,7 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
           <div className="page-transition" key={activeSection?.id ?? pathname}>
           <ErrorBoundary inline resetKey={pathname}>
           <Suspense fallback={<div className="page-loading" role="status"><span>Loading…</span><div className="loading-bar" aria-hidden="true" /></div>}>
+          {/* oxlint-disable-next-line react/static-components */}
           <Routes>
             <Route path="/overview" element={<OverviewPage onNavigate={(section: Section) => navigate(`/${section}`)} onEditTransaction={(transaction) => showForm(transaction)} />} />
             <Route path="/transactions" element={<TransactionsPage period={period} onYearChange={setYear} onOpenForm={showForm} />} />

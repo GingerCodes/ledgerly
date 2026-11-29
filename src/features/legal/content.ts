@@ -32,7 +32,7 @@ export const PRIVACY: LegalDocument = {
       list: [
         'Ledgerly stores the information you enter so that it can display it back to you across your devices. It is not used for any other purpose.',
         'Ledgerly does not display advertising and does not sell personal information.',
-        'Usage analytics are disabled unless you opt in. Error reports, which help us fix problems, are anonymous. Neither ever includes your name, email address, amounts or descriptions.',
+        'Usage analytics are disabled unless you opt in. Error and performance reports, which help us fix and speed up the app, are anonymous. None of them ever includes your name, email address, amounts or descriptions.',
         'You can export your data and permanently delete your account and all associated data yourself at any time.',
       ],
     },
@@ -72,7 +72,7 @@ export const PRIVACY: LegalDocument = {
         '[Supabase](https://supabase.com/privacy) hosts the database and provides authentication. Your account and finances are stored here.',
         '[Vercel](https://vercel.com/legal/privacy-policy) hosts the website and application files.',
         '[Google](https://policies.google.com/privacy) provides "Continue with Google" if you choose to use it, and Google Analytics if you opt in (see below).',
-        '[Sentry](https://sentry.io/privacy/) receives anonymous error reports (see below).',
+        '[Sentry](https://sentry.io/privacy/) receives anonymous error and performance reports (see below).',
       ],
     },
     {
@@ -83,10 +83,11 @@ export const PRIVACY: LegalDocument = {
       ],
     },
     {
-      heading: 'Error reporting',
+      heading: 'Error and performance reporting',
       paragraphs: [
         'When something breaks in the app, Ledgerly sends an anonymous error report to Sentry so that the problem can be found and fixed. This is on for everyone and is not tied to the analytics choice.',
-        'A report contains the type of error and its message, the technical stack trace, the screen where it happened (for example /reports, never the part of an address after the question mark), the app version, and your browser, operating system and device type. Before a report leaves your browser, amounts, account numbers, email addresses and long numbers are removed from the message. A report never contains your name, email address, user identifier, amounts, descriptions or notes, and the app sends no session recordings, performance traces or activity trails.',
+        'A report contains the type of error and its message, the technical stack trace, the screen where it happened (for example /reports, never the part of an address after the question mark), the app version, and your browser, operating system and device type. Before a report leaves your browser, amounts, account numbers, email addresses and long numbers are removed from the message. A report never contains your name, email address, user identifier, amounts, descriptions or notes, and the app sends no session recordings and no record of what you tap or type.',
+        'A small sample (about one in ten) of page loads and screen changes is also timed so that slow screens can be found. A timing report contains only the name of the screen (for example /reports), the requests the app made to its own services (without any query or content), how long each step took and whether it succeeded, plus the app version and your browser and device type. Before it leaves your browser, everything else is removed.',
         'As with any online service, Sentry receives technical details such as an IP address when a report arrives. We configure our Sentry project not to store IP addresses and to keep reports only for a limited period.',
       ],
     },

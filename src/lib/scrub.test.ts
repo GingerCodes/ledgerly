@@ -1,6 +1,6 @@
 import type { ErrorEvent } from '@sentry/react'
 import { describe, expect, it } from 'vitest'
-import { scrubEvent, scrubText, scrubUrl } from './scrub'
+import { scrubEvent, scrubSpan, scrubText, scrubUrl } from './scrub'
 
 describe('scrubText', () => {
   it('masks rupee amounts, masked account numbers, long numbers and emails, and leaves ordinary words alone', () => {
@@ -65,5 +65,46 @@ describe('scrubEvent', () => {
 
   it('copes with a bare event', () => {
     expect(scrubEvent({ type: undefined })).toEqual({ type: undefined })
+  })
+})
+
+describe('scrubSpan', () => {
+  const span = (overrides: Record<string, unknown> = {}) => ({
+    trace_id: 'a'.repeat(32), span_id: 'b'.repeat(16), name: '/settings/backups', start_timestamp: 1, end_timestamp: 2, status: 'ok', is_segment: true,
+    attributes: {
+      'sentry.op': 'pageload', 'sentry.origin': 'auto.pageload.react.reactrouter', 'sentry.release': 'v2026.11.29-1', 'sentry.sdk.name': 'sentry.javascript.react', 'sentry.sdk.version': '11.20.0',
+      'http.request.header.referer': 'https://ledgerly.example/reports?from=2026-01-01', 'http.response.header.set-cookie': 'sb=secret',
+      'url.full': 'https://ledgerly.example/reports?from=2026-01-01#x', 'url.path': '/reports', 'url.template': '/reports',
+      'http.request.method': 'POST', 'http.response.status_code': 200, 'browser.web_vital.lcp.value': 536.7, 'user_agent.original': 'Mozilla/5.0',
+      'browser.web_vital.lcp.element': 'button#pay-rent', 'code.file.path': 'https://ledgerly.example/assets/index.js', 'browser.script.invoker': 'x',
+      'culture.locale': 'en-IN', 'culture.timezone': 'Asia/Kolkata', 'device.memory.estimated_capacity': 16, 'network.connection.rtt': 50, 'body': '{"amount":500}',
+    },
+    links: [{ trace_id: 'c'.repeat(32), span_id: 'd'.repeat(16) }],
+    ...overrides,
+  }) as unknown as Parameters<typeof scrubSpan>[0]
+
+  it('keeps timings, the screen or request name, the status and the release, and drops everything else', () => {
+    const scrubbed = scrubSpan(span())
+    expect(Object.keys(scrubbed.attributes).sort()).toEqual([
+      'browser.web_vital.lcp.value', 'http.request.method', 'http.response.status_code', 'sentry.op', 'sentry.origin', 'sentry.release', 'sentry.sdk.name',
+      'sentry.sdk.version', 'url.full', 'url.path', 'url.template', 'user_agent.original',
+    ])
+    expect(scrubbed.attributes['sentry.release']).toBe('v2026.11.29-1') // versions are not numbers to mask
+    expect(scrubbed.attributes['sentry.sdk.version']).toBe('11.20.0')
+    expect(scrubbed.name).toBe('/settings/backups')
+    expect(scrubbed.start_timestamp).toBe(1)
+    expect(scrubbed.end_timestamp).toBe(2)
+    expect(scrubbed.links).toBeUndefined()
+  })
+
+  it('removes the query and hash from addresses and masks numbers in names', () => {
+    const scrubbed = scrubSpan(span({ name: 'POST https://abc.supabase.co/rest/v1/rpc/finance_apply_changes?select=1' }))
+    expect(scrubbed.name).toBe('POST https://abc.supabase.co/rest/v1/rpc/finance_apply_changes')
+    expect(scrubbed.attributes['url.full']).toBe('https://ledgerly.example/reports')
+    expect(scrubSpan(span({ name: 'GET /accounts/50100123451234' })).name).toBe('GET /accounts/#')
+  })
+
+  it('copes with a span that has no attributes', () => {
+    expect(() => scrubSpan({ name: 'x', attributes: undefined } as unknown as Parameters<typeof scrubSpan>[0])).not.toThrow()
   })
 })

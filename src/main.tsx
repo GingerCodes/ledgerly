@@ -14,8 +14,15 @@ import UpdateBanner from './UpdateBanner.tsx'
 
 initAnalytics()
 initTheme()
-// Error tracking: only when a Sentry DSN is configured, and loaded on its own so the pages that do not need it stay small.
-if (import.meta.env.VITE_SENTRY_DSN) void import('./lib/monitoring').then(({ initMonitoring }) => initMonitoring())
+// Error and performance tracking: only when a Sentry DSN is configured, and loaded as its own chunk. It starts before the first
+// render so that the router can be wrapped and the page load is traced; if it cannot load, the app simply starts without it.
+if (import.meta.env.VITE_SENTRY_DSN) {
+  try {
+    ;(await import('./lib/monitoring')).initMonitoring()
+  } catch (error) {
+    console.warn('Error tracking could not start', error)
+  }
+}
 
 // A deploy while the page is open can leave it asking for chunk files that no longer exist; reload once to pick up the new version.
 window.addEventListener('vite:preloadError', (event) => {

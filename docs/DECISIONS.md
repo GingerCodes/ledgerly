@@ -81,3 +81,8 @@ Means: Terms separate the code licence from the hosted-service terms; issues are
 **D25. Error tracking with Sentry, always on when configured, with strict scrubbing.**
 Why: an app people entrust with their money must learn about crashes without users having to report them. Opt-in reporting would miss most errors; reports that could carry financial detail would break the privacy promise.
 Means: the SDK starts only when a DSN is configured (so forks, tests and local runs send nothing) and loads as a separate chunk. Every event is scrubbed in `beforeSend` (no user, request data, breadcrumbs or extra data; amounts, account numbers, emails and long numbers masked; URLs reduced to the path); there are no traces and no replay. The Privacy Policy discloses it, and the Sentry project must have "Prevent Storing of IP Addresses" on. Tied to this: never put financial detail in an error message.
+
+**D26. Performance tracing in Sentry: route-named page loads, screen changes and requests to our own services, 10% sampled, scrubbed by an attribute allow-list.**
+Why: find slow screens and slow requests as the product scales. The default SDK payload is wide (script locations, locale, device details, element names, headers), so the app keeps only what is needed to read a trace.
+Means: tracing starts before the first render (the router must be wrapped once, before it renders, so `main.tsx` awaits the monitoring chunk); spans are streamed, so scrubbing is `beforeSendSpan` (`scrubSpan`), not `beforeSendTransaction`; INP/interaction and resource spans are off, no trace headers are sent, production sampling is `PRODUCTION_TRACE_RATE` (0.1). The Privacy Policy says traces are sampled and what they contain; change both together.
+
