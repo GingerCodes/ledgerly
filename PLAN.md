@@ -1,3 +1,5 @@
+> Historical: the original plan and data model. The current product, architecture and design are described in `CLAUDE.md` and `docs/`.
+
 # Personal Finance Tracking Agent — Plan
 
 ## 1. Purpose

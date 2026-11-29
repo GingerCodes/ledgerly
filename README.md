@@ -123,7 +123,7 @@ Page-view analytics is off unless you set `VITE_GTM_ID` to a Google Tag Manager 
 - Export transactions as year-wise CSV and import validated CSV data. Existing transaction IDs are skipped during import.
 - Create and restore a full-database backup encrypted with AES-256-GCM and a passphrase.
 - **Home page:** `/` is a marketing page in a normal browser (hero, how it works, benefits, built for India, privacy facts, FAQ), always in the Aurora palette, with **Log in / Open dashboard** and **Get started** links. In the installed app there is no home page: `/` goes straight to sign-in, or to the dashboard when already signed in. Sign-in and create-account are real addresses, `/sign-in` and `/sign-up`; opening an app address while signed out sends you to sign-in and back again afterwards. All page copy lives in `src/features/landing/content.ts`.
-- **Privacy, Terms and Support** pages (`/privacy`, `/terms`, `/support`, linked from the footers and the sign-in screen), written in plain English for a hobby project: no promises, no obligation, data deletion in Settings → Account. Support points to GitHub Issues.
+- **Privacy, Terms and Support** pages (`/privacy`, `/terms`, `/support`, linked from the footers and the sign-in screen), written in professional, plain English for an open-source project maintained on a best-effort basis (no warranty, no service-level commitment; MIT-licensed code), with data export and deletion in Settings → Account. Support points to GitHub Issues.
 - Every screen has its own URL, so links, bookmarks, refresh and the browser's back and forward buttons work: `/overview`, `/transactions`, `/reports`, `/accounts` (cash, savings accounts and fixed deposits; `/deposits` redirects to it), `/settings/categories`, `/settings/backups`, `/settings/account`. `/` and unknown paths go to `/overview`. The browser tab title follows the screen.
 - **Settings** groups three tabs: Categories, Backup & import, and Account. Account lets you update your full name, choose the year view, sign out (installed app and phones), and permanently delete your account and all its data; the same email can then register again as a brand-new account.
 - Install the app: a banner offers installation in a browser (native prompt on Chrome, Edge, and Android; Add to Home Screen steps on iOS) and is hidden in the installed app and for 30 days after "Not now". A "new version available" banner offers a reload after each deployment.
@@ -133,7 +133,7 @@ Page-view analytics is off unless you set `VITE_GTM_ID` to a Google Tag Manager 
 - Choose a colour theme and a mode in Settings → Account → Theme: **Classic** (green) or **Aurora** (indigo, violet and mint, with gradients and soft glow), each in **Light**, **Dark** or **Match device**. The choices are saved on the device (browser storage) and applied before the page paints, so there is no flash of the wrong colours.
 - Layouts are responsive: on phones the bottom bar holds Overview, Transactions and Reports, a hamburger button in the top bar opens a menu with Accounts and Settings, and transaction tables become cards. Sign out and the signed-in name sit at the bottom of the sidebar in a browser, and in Settings → Account in the installed app and on phones.
 
-See [PLAN.md](./PLAN.md) for the data model, workflows, and architecture, and [SESSION_CONTEXT.md](./SESSION_CONTEXT.md) for the current implementation notes.
+Project documentation: [CLAUDE.md](./CLAUDE.md) (rules and workflow for contributors and AI assistants), [docs/PRD.md](./docs/PRD.md) (product requirements), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DESIGN.md](./docs/DESIGN.md) (design system), [docs/DECISIONS.md](./docs/DECISIONS.md) (why things are the way they are), [SESSION_CONTEXT.md](./SESSION_CONTEXT.md) (detailed implementation notes) and the original [PLAN.md](./PLAN.md).
 
 ## Project structure
 
@@ -169,6 +169,10 @@ npm run e2e      # Playwright end-to-end tests in a real browser (desktop and ph
 Tests run the real in-memory SQLite layer against a fake Supabase client (`src/test-support/fake-supabase.ts`); the SQL functions themselves are only exercised against a real Supabase project. Merges to `main` deploy to production, so work on a branch and open a pull request.
 
 The icons in `public/` (favicon, PWA, maskable, and Apple touch icons) are rendered from the same SVG artwork (a mint coin with an L on a dark emerald tile); the in-app logo uses `favicon.svg`.
+
+## Licence
+
+Ledgerly is open-source software released under the [MIT License](./LICENSE). The hosted service is governed by the Privacy Policy and Terms of Use pages inside the app (`src/features/legal/content.ts`).
 
 ## Data and privacy
 

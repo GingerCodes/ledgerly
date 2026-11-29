@@ -21,6 +21,13 @@ describe('LandingPage', () => {
     expect(screen.getAllByText(HERO.microcopy).length).toBeGreaterThan(0)
   })
 
+  it('has one Privacy destination: the Privacy link at the top and the one in the footer open the same page', () => {
+    render(<MemoryRouter><LandingPage signedIn={false} /></MemoryRouter>)
+    const hrefs = screen.getAllByRole('link', { name: 'Privacy' }).map((link) => link.getAttribute('href'))
+    expect(hrefs.length).toBeGreaterThanOrEqual(2)
+    expect(new Set(hrefs)).toEqual(new Set(['/privacy']))
+  })
+
   it('wears Aurora while it is on screen, keeps the visitor’s dark mode, and puts their palette back on leaving', () => {
     const { unmount } = render(<MemoryRouter><LandingPage signedIn={false} /></MemoryRouter>)
     expect(document.documentElement.dataset.palette).toBe('aurora')
