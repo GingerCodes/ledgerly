@@ -1,26 +1,27 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { useEffect } from 'react'
+import { memo, useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SyncConflictError } from '../data/cloud-sync'
 import type { FinanceDatabase } from '../data/finance-database'
 import { RECHECK_AFTER_MS, FinanceProvider } from './FinanceProvider'
-import { useFinance } from './finance-context'
+import { useFinance, useNotice } from './finance-context'
 
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-11-29T10:00:00Z')) })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks() })
 
 function stub(refresh: () => Promise<boolean>) {
   const reads = vi.fn(() => [])
-  const database = { getAccounts: reads, getCategories: reads, getFixedDeposits: reads, getBalanceSnapshots: reads, refreshFromServer: vi.fn(refresh) }
-  return { database: database as unknown as FinanceDatabase, refreshFromServer: database.refreshFromServer, reads }
+  const database = { getAccounts: reads, getCategories: reads, getFixedDeposits: reads, getBalanceSnapshots: reads, getAllTransactions: vi.fn(() => []), refreshFromServer: vi.fn(refresh) }
+  return { database: database as unknown as FinanceDatabase, refreshFromServer: database.refreshFromServer, getAllTransactions: database.getAllTransactions, reads }
 }
 
 const probe: { runAction?: ReturnType<typeof useFinance>['runAction'] } = {}
 function Probe() {
   const finance = useFinance()
+  const notice = useNotice()
   useEffect(() => { probe.runAction = finance.runAction })
-  return <p>{finance.notice.success || finance.notice.error || 'quiet'}</p>
+  return <p>{notice.success || notice.error || 'quiet'}</p>
 }
 
 const comeBack = (afterMs: number) => {
@@ -70,5 +71,29 @@ describe('FinanceProvider', () => {
     await act(async () => { await probe.runAction!(async () => { throw new SyncConflictError() }, 'ok').catch(() => undefined) })
     expect(screen.getByText(/changed on another device/)).toBeTruthy()
     expect(reads.mock.calls.length).toBeGreaterThan(readsAtStart)
+  })
+
+  it('a new message re-renders only the banner, not the screens that read the data', async () => {
+    const { database } = stub(async () => false)
+    const renders = { screen: 0, banner: 0 }
+    const Screen = memo(function Screen() { useFinance(); useEffect(() => { renders.screen += 1 }); return <p>screen</p> })
+    function Banner() { const notice = useNotice(); useEffect(() => { renders.banner += 1 }); return <p>{notice.success || 'no message'}</p> }
+    function Buttons() { const { showSuccess } = useFinance(); return <button onClick={() => showSuccess('Saved!')}>say</button> }
+    render(<FinanceProvider database={database}><Screen /><Banner /><Buttons /></FinanceProvider>)
+    const before = { ...renders }
+    await act(async () => { screen.getByRole('button', { name: 'say' }).click() })
+    expect(screen.getByText('Saved!')).toBeTruthy()
+    expect(renders.banner).toBeGreaterThan(before.banner)
+    expect(renders.screen).toBe(before.screen)
+  })
+
+  it('reads every transaction once per change, however many screens ask', async () => {
+    const { database, getAllTransactions } = stub(async () => false)
+    function Asker() { useFinance().allTransactions(); return null }
+    function Trigger() { const { refresh } = useFinance(); return <button onClick={refresh}>change</button> }
+    render(<FinanceProvider database={database}><Asker /><Asker /><Asker /><Trigger /></FinanceProvider>)
+    expect(getAllTransactions).toHaveBeenCalledTimes(1) // three screens asked, one read
+    await act(async () => { screen.getByRole('button', { name: 'change' }).click() })
+    expect(getAllTransactions).toHaveBeenCalledTimes(2) // one more for the change
   })
 })

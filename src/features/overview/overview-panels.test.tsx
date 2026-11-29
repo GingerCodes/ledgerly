@@ -5,7 +5,7 @@ import type { Account } from '../../domain/models'
 
 let accounts: Account[] = []
 vi.mock('../../app/finance-context', () => ({
-  useFinance: () => ({ accounts, deposits: [] }),
+  useFinance: () => ({ accounts, deposits: [], allTransactions: () => [] }),
   useFinanceQuery: () => [],
 }))
 

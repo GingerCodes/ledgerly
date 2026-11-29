@@ -18,7 +18,7 @@ const finance: FinanceContextValue = {
   categories: [{ id: 'food', name: 'Food', parentCategoryId: null, active: true }],
   deposits: [],
   snapshots: [],
-  notice: { error: '', success: '' },
+  allTransactions: () => [],
   refresh: noop,
   runAction: async () => undefined,
   showSuccess: noop,

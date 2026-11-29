@@ -1,3 +1,5 @@
+import { useNotice } from '../app/finance-context'
+
 export function Notice({ error, success }: { error: string; success: string }) {
   if (!error && !success) return null
   return (
@@ -11,4 +13,10 @@ export function Notice({ error, success }: { error: string; success: string }) {
       {error || success}
     </div>
   )
+}
+
+/** The message from the last action, wired to the shared notice. Only this re-renders when the message changes. */
+export function NoticeBanner() {
+  const { error, success } = useNotice()
+  return <Notice error={error} success={success} />
 }
