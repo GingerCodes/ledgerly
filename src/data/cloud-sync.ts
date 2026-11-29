@@ -131,6 +131,14 @@ export function getCloudChanges(previous: Database, current: Database): CloudCha
   })) as CloudChanges
 }
 
+/** The server refused a save because the data was changed from another device or tab since this copy was loaded. */
+export class SyncConflictError extends Error {
+  constructor() {
+    super('Your data was changed on another device. Ledgerly has loaded the latest version, so please make your change again.')
+    this.name = 'SyncConflictError'
+  }
+}
+
 /** Fetches the signed-in user's whole finance snapshot from the server. */
 export async function loadCloudSnapshot(client: SupabaseClient): Promise<CloudSnapshot> {
   const { data, error } = await client.rpc('finance_load_snapshot')
@@ -151,6 +159,7 @@ export async function saveCloudChanges(client: SupabaseClient, expectedRevision:
     expected_revision: expectedRevision,
     changes: { ...changes, client_api_version: CLIENT_API_VERSION },
   })
+  if (error?.message.includes('FINANCE_CONFLICT')) throw new SyncConflictError()
   if (error?.message.includes('FINANCE_OUTDATED')) throw new Error('This version of Ledgerly is out of date. Reload the page to update.')
   if (error) throw new Error(`Could not save your finance data: ${error.message}`)
   if (typeof data !== 'number' || !Number.isSafeInteger(data)) {

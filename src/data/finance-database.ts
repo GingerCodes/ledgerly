@@ -33,7 +33,7 @@ import {
   writeSavingsAccount,
   writeTransaction,
 } from './commands'
-import { hydrateDatabase, loadCloudSnapshot, saveCloudChanges } from './cloud-sync'
+import { hydrateDatabase, loadCloudSnapshot, saveCloudChanges, SyncConflictError, type CloudSnapshot } from './cloud-sync'
 import * as queries from './queries'
 import { queryRows } from './rows'
 import { CURRENT_SCHEMA_VERSION, getPragmaNumber, schema, seedDefaults, upgradeLegacyBackup, verifyDatabase } from './schema'
@@ -80,15 +80,8 @@ export class FinanceDatabase {
     const snapshot = await loadCloudSnapshot(client)
 
     const sql = await initSqlJs({ locateFile: () => wasmUrl })
-    const database = new sql.Database()
-    database.run('PRAGMA foreign_keys = ON')
+    const database = FinanceDatabase.build(sql, snapshot)
     try {
-      database.run(schema)
-      hydrateDatabase(database, snapshot)
-      verifyDatabase(database)
-      if (getPragmaNumber(database, 'user_version') !== CURRENT_SCHEMA_VERSION) {
-        throw new Error('The finance database schema is not supported by this app version.')
-      }
       const financeDatabase = new FinanceDatabase(sql, database, client, userId, snapshot.revision)
       if (seedDefaults(database)) {
         const emptyDatabase = new sql.Database()
@@ -98,7 +91,7 @@ export class FinanceDatabase {
           await financeDatabase.saveToServer(emptyDatabase)
         } catch (error) {
           // Another tab set up this brand-new account first (for example the email-confirmation tab): use its data.
-          if (!retried && error instanceof Error && error.message.includes('FINANCE_CONFLICT')) {
+          if (!retried && error instanceof SyncConflictError) {
             database.close()
             return FinanceDatabase.openFresh(client, userId, true)
           }
@@ -112,6 +105,48 @@ export class FinanceDatabase {
       database.close()
       throw error
     }
+  }
+
+  /** A fresh in-memory database holding the server's data, checked for integrity. */
+  private static build(sql: SqlJs, snapshot: CloudSnapshot): Database {
+    const database = new sql.Database()
+    try {
+      database.run('PRAGMA foreign_keys = ON')
+      database.run(schema)
+      hydrateDatabase(database, snapshot)
+      verifyDatabase(database)
+      if (getPragmaNumber(database, 'user_version') !== CURRENT_SCHEMA_VERSION) {
+        throw new Error('The finance database schema is not supported by this app version.')
+      }
+      return database
+    } catch (error) {
+      database.close()
+      throw error
+    }
+  }
+
+  /**
+   * Replaces the in-memory copy with the latest data from the server (or, with `onlyIfNewer`, only if someone saved
+   * since). Returns whether it was replaced. Only call it from inside the write queue.
+   */
+  private async loadLatest(onlyIfNewer = false): Promise<boolean> {
+    const snapshot = await loadCloudSnapshot(this.client)
+    if (onlyIfNewer && snapshot.revision === this.cloudRevision) return false
+    const latest = FinanceDatabase.build(this.sql, snapshot)
+    this.database.close()
+    this.database = latest
+    this.cloudRevision = snapshot.revision
+    return true
+  }
+
+  /**
+   * Picks up changes another device or tab has saved. Returns whether anything new was loaded. It waits for any save in
+   * progress, and saves wait for it, so the two never overlap.
+   */
+  refreshFromServer(): Promise<boolean> {
+    const task = this.writeQueue.then(() => this.loadLatest(true))
+    this.writeQueue = task.then(() => undefined, () => undefined)
+    return task
   }
 
   /** Sends what differs between `previous` and the current database to the server. */
@@ -145,6 +180,10 @@ export class FinanceDatabase {
           this.database.close()
           this.database = new this.sql.Database(previousBytes)
           this.database.run('PRAGMA foreign_keys = ON')
+        }
+        // Another device saved first: load what it saved, so the screen shows the truth and the next save can go through.
+        if (error instanceof SyncConflictError) {
+          try { await this.loadLatest() } catch { /* offline right now: keep the local copy; a reload will fix it */ }
         }
         throw error
       } finally {
