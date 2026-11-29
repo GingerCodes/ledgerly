@@ -34,4 +34,17 @@ describe('ChoiceChips', () => {
     fireEvent.keyDown(screen.getByRole('radio', { name: 'Gamma' }), { key: 'ArrowRight' })
     expect(onChange).toHaveBeenCalledWith('a')
   })
+
+  it('with selectOnArrow off, arrows only move focus and a tap chooses', () => {
+    const onChange = vi.fn()
+    render(<><span id="l">Pick</span><ChoiceChips options={options} value="a" onChange={onChange} labelledBy="l" selectOnArrow={false} /></>)
+    fireEvent.keyDown(screen.getByRole('radio', { name: 'Alpha' }), { key: 'ArrowRight' })
+    expect(onChange).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Beta' }))
+  })
+
+  it('keeps extra controls outside the radio group', () => {
+    render(<><span id="l">Pick</span><ChoiceChips options={options} value="a" onChange={() => undefined} labelledBy="l"><button type="button">More…</button></ChoiceChips></>)
+    expect(screen.getByRole('radiogroup').contains(screen.getByRole('button', { name: 'More…' }))).toBe(false)
+  })
 })

@@ -1,7 +1,6 @@
 const INITIAL_TIME = new Date()
 export const CURRENT_YEAR = INITIAL_TIME.getFullYear()
 export const CURRENT_HOUR = INITIAL_TIME.getHours()
-export const CURRENT_DATE = todayIso()
 const REPORT_MONTH_FORMATTER = new Intl.DateTimeFormat('en-IN', {
   month: 'long',
   year: 'numeric',

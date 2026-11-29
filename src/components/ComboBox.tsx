@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 
 export type ComboOption = { id: string; label: string }
 
-export function ComboBox({ label, options, value, onChange, placeholder, disabled, className }: {
+export function ComboBox({ label, options, value, onChange, placeholder, disabled, className, autoFocus }: {
   label: string
   options: ComboOption[]
   value: string
@@ -11,6 +11,8 @@ export function ComboBox({ label, options, value, onChange, placeholder, disable
   placeholder?: string
   disabled?: boolean
   className?: string
+  /** Focus the field when it appears, which also opens the list. */
+  autoFocus?: boolean
 }) {
   const baseId = useId()
   const [open, setOpen] = useState(false)
@@ -50,6 +52,7 @@ export function ComboBox({ label, options, value, onChange, placeholder, disable
           aria-activedescendant={open && visible[active] ? `${baseId}-${active}` : undefined}
           autoComplete="off"
           disabled={disabled}
+          autoFocus={autoFocus}
           placeholder={placeholder}
           value={open ? query : selected?.label ?? ''}
           onFocus={openList}

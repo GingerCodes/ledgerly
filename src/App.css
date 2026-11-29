@@ -1009,3 +1009,7 @@ button.auth-switch, a.auth-switch { display: inline-flex; align-items: center; j
 .range-custom label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; }
 .range-custom input { width: 100%; min-height: 42px; padding: 6px 8px; border: 1px solid var(--ln-6b7a70); border-radius: 7px; color: var(--tx-293a30); background: var(--bg-ffffff); font: inherit; font-weight: 400; }
 @media (max-width: 760px) { .report-range { grid-column: 1 / -1; } .range-popover { width: 100%; } }
+
+.chips-group { display: contents; }
+.modal-content:focus { outline: none; }
+.txn-added { flex: 1 1 100%; margin: 0; color: var(--positive); font-size: 14px; font-weight: 600; }

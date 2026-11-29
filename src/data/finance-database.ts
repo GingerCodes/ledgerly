@@ -650,8 +650,7 @@ export class FinanceDatabase {
     ).map(readCategory))
   }
 
-  /** Transactions dated from `startDate` to `endDate` inclusive (ISO dates), newest first. */
-  /** Transactions in an inclusive date range, optionally of one `type` and matching a text search. */
+  /** Transactions dated from `startDate` to `endDate` inclusive (ISO dates), newest first, optionally of one `type` and matching a text search. */
   getTransactions(startDate: string, endDate: string, search = '', type: TransactionType | null = null): Transaction[] {
     const normalizedSearch = search.trim()
     const params: SqlValue[] = [startDate, endDate]
@@ -677,6 +676,19 @@ export class FinanceDatabase {
 
   getAllTransactions(): Transaction[] {
     return this.rows('SELECT * FROM transactions ORDER BY date DESC, created_at DESC').map(readTransaction)
+  }
+
+  /**
+   * What the add-transaction form learns from: the latest transactions overall plus the latest of each type,
+   * so a rarely used type (income) still has history to suggest categories from.
+   */
+  getSuggestionTransactions(): Transaction[] {
+    const byId = new Map<string, Transaction>()
+    for (const item of this.getRecentTransactions(500)) byId.set(item.id, item)
+    for (const type of ['expense', 'income'] as const) {
+      for (const item of this.rows('SELECT * FROM transactions WHERE type = ? ORDER BY date DESC, created_at DESC LIMIT 200', [type]).map(readTransaction)) byId.set(item.id, item)
+    }
+    return [...byId.values()]
   }
 
   getRecentTransactions(limit: number): Transaction[] {

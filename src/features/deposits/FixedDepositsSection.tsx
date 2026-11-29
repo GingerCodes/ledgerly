@@ -3,7 +3,7 @@ import { BriefcaseBusiness, Check, Coins, Pencil, Plus } from 'lucide-react'
 import { accountLabel, closedDateOf, estimateFixedDepositMaturityValue, formatRupees, interestFrequencyLabel, type FixedDeposit } from '../../domain/models'
 import { fdPayoutSummary, payoutDescription } from '../../domain/fd-payouts'
 import { useFinance, useFinanceQuery } from '../../app/finance-context'
-import { CURRENT_DATE } from '../../lib/dates'
+import { todayIso } from '../../lib/dates'
 import { maskAccountNumber } from '../../lib/format'
 import type { FinanceDatabase } from '../../data/finance-database'
 import { EmptyState } from '../../components/EmptyState'
@@ -18,6 +18,7 @@ export function FixedDepositsSection({ startWithForm = false }: { startWithForm?
   const [closing, setClosing] = useState<FixedDeposit | null>(null)
   const [recording, setRecording] = useState<FixedDeposit | null>(null)
   const transactions = useFinanceQuery((database) => database.getAllTransactions(), [])
+  const today = todayIso()
 
   async function recordInterest(deposit: FixedDeposit, value: { date: string; accountId: string; amountPaise: number }) {
     await runAction(() => database.saveTransaction({
@@ -46,19 +47,19 @@ export function FixedDepositsSection({ startWithForm = false }: { startWithForm?
               <div className="section-head"><div><h2>Fixed deposits</h2><p>{openCount} active · {formatRupees(openPaise)}</p></div><button className="button button-primary" onClick={() => setDepositForm(null)}><Plus size={16} /> Add deposit</button></div>
               {depositForm !== undefined && <ScrollIntoView key={depositForm?.id ?? 'new-deposit'}><DepositForm deposit={depositForm} accounts={accounts} onCancel={() => setDepositForm(undefined)} onSave={createDeposit} /></ScrollIntoView>}
               {recording && (() => {
-                const next = fdPayoutSummary(recording, CURRENT_DATE, transactions)
-                return <ScrollIntoView key={recording.id}><RecordInterestForm deposit={recording} accounts={accounts} defaultDate={next.due[0]?.dueDate ?? CURRENT_DATE} defaultAmountPaise={next.due[0]?.amountPaise ?? next.perPayoutPaise} onCancel={() => setRecording(null)} onSave={(value) => recordInterest(recording, value)} /></ScrollIntoView>
+                const next = fdPayoutSummary(recording, today, transactions)
+                return <ScrollIntoView key={recording.id}><RecordInterestForm deposit={recording} accounts={accounts} defaultDate={next.due[0]?.dueDate ?? today} defaultAmountPaise={next.due[0]?.amountPaise ?? next.perPayoutPaise} onCancel={() => setRecording(null)} onSave={(value) => recordInterest(recording, value)} /></ScrollIntoView>
               })()}
-              {closing && <ScrollIntoView key={closing.id}><CloseDepositForm deposit={closing} suggestedInterestPaise={closing.interestType === 'payout' ? fdPayoutSummary(closing, CURRENT_DATE, transactions).due.reduce((sum, item) => sum + item.amountPaise, 0) : undefined} accounts={accounts} onCancel={() => setClosing(null)} onSave={(value) => closeDeposit(closing, value)} /></ScrollIntoView>}
+              {closing && <ScrollIntoView key={closing.id}><CloseDepositForm deposit={closing} suggestedInterestPaise={closing.interestType === 'payout' ? fdPayoutSummary(closing, today, transactions).due.reduce((sum, item) => sum + item.amountPaise, 0) : undefined} accounts={accounts} onCancel={() => setClosing(null)} onSave={(value) => closeDeposit(closing, value)} /></ScrollIntoView>}
               {deposits.length ? <section className="deposit-grid">{deposits.map((deposit) => {
-                const matured = deposit.status === 'active' && deposit.maturityDate < CURRENT_DATE
+                const matured = deposit.status === 'active' && deposit.maturityDate < today
                 let estimate = ''
                 try {
                   estimate = formatRupees(estimateFixedDepositMaturityValue(deposit))
                 } catch (error) {
                   estimate = error instanceof Error ? `Unavailable: ${error.message}` : 'Unavailable'
                 }
-                const payout = deposit.interestType === 'payout' ? fdPayoutSummary(deposit, CURRENT_DATE, transactions) : null
+                const payout = deposit.interestType === 'payout' ? fdPayoutSummary(deposit, today, transactions) : null
                 return <article className="deposit-card" key={deposit.id}>
                   <div className="deposit-card-head"><span className="metric-icon purple"><BriefcaseBusiness size={18} /></span><span className={`status-pill ${deposit.status === 'closed' ? 'status-closed' : matured ? 'status-matured' : 'status-active'}`}>{deposit.status === 'closed' ? 'Closed' : matured ? 'Matured' : 'Active'}</span></div>
                   <p className="eyebrow">{deposit.institution.toUpperCase()} · {maskAccountNumber(deposit.accountNumber)}</p>

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Plus, X } from 'lucide-react'
-import { accountLabel, categoryPath, parseRupeesToPaise, type Account, type Category, type Transaction, type TransactionInput } from '../../domain/models'
+import { accountLabel, categoryPath, formatRupees, parseRupeesToPaise, type Account, type Category, type Transaction, type TransactionInput } from '../../domain/models'
 import { categoryForDescription, defaultAccountId, topCategoryIds } from '../../domain/transaction-suggestions'
 import { ChoiceChips } from '../../components/ChoiceChips'
 import { ComboBox } from '../../components/ComboBox'
@@ -45,6 +45,8 @@ export function TransactionForm({
   const [moreCategories, setMoreCategories] = useState(false)
   const [notes, setNotes] = useState(transaction?.notes ?? '')
   const [showNote, setShowNote] = useState(Boolean(transaction?.notes))
+  const [focusNote, setFocusNote] = useState(false)
+  const [added, setAdded] = useState('')
   const [reason, setReason] = useState('')
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -59,9 +61,11 @@ export function TransactionForm({
   // A category picked through "More…" (or the one being edited) is shown as a chip too, so the choice stays visible.
   const chipIds = categoryId && !topIds.includes(categoryId) && labelOf.has(categoryId) ? [...topIds, categoryId] : topIds
   const categoryChips = chipIds.map((id) => ({ id, label: labelOf.get(id) ?? '' }))
-  const recentDescriptions = useMemo(() => [...new Set(transactions.map((item) => item.description))].slice(0, 50), [transactions])
-  const activeAccounts = accounts.filter((account) => account.status === 'active' || account.id === transaction?.accountId || account.id === transaction?.fromAccountId || account.id === transaction?.toAccountId)
-  const accountChips = activeAccounts.map((account) => ({ id: account.id, label: accountLabel(account) }))
+  // The fallback descriptions ("Expense", "Income", "Transfer") are not worth suggesting back.
+  const recentDescriptions = useMemo(() => [...new Set(transactions.map((item) => item.description))].filter((item) => !TYPE_OPTIONS.some((option) => option.label === item)).slice(0, 50), [transactions])
+  // Active accounts, plus any inactive one the transaction being edited already uses so it stays visible.
+  const selectableAccounts = accounts.filter((account) => account.status === 'active' || account.id === transaction?.accountId || account.id === transaction?.fromAccountId || account.id === transaction?.toAccountId)
+  const accountChips = selectableAccounts.map((account) => ({ id: account.id, label: accountLabel(account) }))
   const today = todayIso()
   const yesterday = shiftIsoDate(today, -1)
   const dateChoice = pickingDate ? 'other' : date === today ? 'today' : date === yesterday ? 'yesterday' : 'other'
@@ -70,21 +74,20 @@ export function TransactionForm({
   const changeDescription = (value: string) => {
     setDescription(value)
     if (type === 'transfer' || categoryId) return
-    const match = categoryForDescription(transactions, value)
+    const match = categoryForDescription(transactions, value, type)
     if (match && labelOf.has(match)) setCategoryId(match)
   }
 
+  // Each type keeps its own account choice, so switching Expense, Transfer, Expense does not lose what was picked.
   const chooseType = (nextType: TransactionInput['type']) => {
     setType(nextType)
-    if (nextType !== 'transfer') {
-      setAccountId(accountId || initialAccount)
-      setFromAccountId('')
-      setToAccountId('')
-    } else {
-      setAccountId('')
+    if (nextType === 'transfer') {
+      const from = fromAccountId || accountId || initialAccount
+      setFromAccountId(from)
+      if (!toAccountId || toAccountId === from) setToAccountId(accounts.find((account) => account.status === 'active' && account.id !== from)?.id ?? '')
       setCategoryId('')
-      setFromAccountId(accountId || initialAccount)
-      setToAccountId(accounts.find((account) => account.status === 'active' && account.id !== (accountId || initialAccount))?.id ?? '')
+    } else if (!accountId) {
+      setAccountId(fromAccountId || initialAccount)
     }
   }
 
@@ -98,6 +101,7 @@ export function TransactionForm({
     event.preventDefault()
     const keepOpen = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('name') === 'again'
     setFormError('')
+    setAdded('')
     if (type !== 'transfer' && !accountId) { setFormError('Choose the account for this transaction.'); return }
     setSaving(true)
     try {
@@ -108,12 +112,13 @@ export function TransactionForm({
         accountId: type === 'transfer' ? null : accountId,
         fromAccountId: type === 'transfer' ? fromAccountId : null,
         toAccountId: type === 'transfer' ? toAccountId : null,
-        description: description.trim() || (categoryId && labelOf.get(categoryId)) || TYPE_OPTIONS.find((option) => option.value === type)?.label || 'Transaction',
+        description: description.trim() || (categoryId && categories.find((category) => category.id === categoryId)?.name) || TYPE_OPTIONS.find((option) => option.value === type)?.label || 'Transaction',
         amountPaise: parseRupeesToPaise(amount),
         categoryId: type === 'transfer' || !categoryId ? null : categoryId,
         notes,
       }, reason, keepOpen)
       if (keepOpen) {
+        setAdded(`Added ${formatRupees(parseRupeesToPaise(amount))}. Add another below.`)
         setDescription('')
         setAmount('')
         setNotes('')
@@ -134,13 +139,13 @@ export function TransactionForm({
       {label}
       <select required value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">Select account</option>
-        {activeAccounts.map((account) => <option key={account.id} value={account.id}>{accountLabel(account)}</option>)}
+        {selectableAccounts.map((account) => <option key={account.id} value={account.id}>{accountLabel(account)}</option>)}
       </select>
     </label>
   )
 
   return (
-    <form className="form-card txn-form" onSubmit={submit} onKeyDown={(event) => { if (event.key === 'Escape') onCancel() }}>
+    <form className="form-card txn-form" onSubmit={submit}>
       <div className="txn-head">
         <h2 id="transaction-form-title">{transaction ? 'Edit transaction' : 'Add transaction'}</h2>
         <button type="button" className="icon-button" aria-label="Close" onClick={onCancel}><X size={18} /></button>
@@ -153,7 +158,7 @@ export function TransactionForm({
         </div>
         <label className="amount-field">
           <span className="amount-prefix" aria-hidden="true">₹</span>
-          <input ref={amountRef} aria-label="Amount (INR)" required autoFocus inputMode="decimal" autoComplete="off" pattern="[0-9]*\.?[0-9]{0,2}" title="Numbers only, up to 2 decimals (e.g. 250 or 99.50)" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" />
+          <input ref={amountRef} aria-label="Amount (INR)" required autoFocus inputMode="decimal" autoComplete="off" pattern="[0-9]*\.?[0-9]{0,2}" title="Numbers only, up to 2 decimals (e.g. 250 or 99.50)" value={amount} onChange={(event) => { setAmount(event.target.value); setAdded('') }} placeholder="0" />
         </label>
         <label className="txn-field">
           What was this for?
@@ -170,7 +175,7 @@ export function TransactionForm({
               <button type="button" className="chip chip-more" aria-expanded={moreCategories} onClick={() => setMoreCategories((open) => !open)}>{categoryChips.length ? 'More…' : 'Choose…'}</button>
             </ChoiceChips>
             {moreCategories && (
-              <ComboBox label="Any category" className="txn-combo" options={[{ id: '', label: 'Uncategorized' }, ...categoryOptions]} value={categoryId} onChange={(id) => { setCategoryId(id); setMoreCategories(false) }} placeholder="Search categories" />
+              <ComboBox label="Any category" className="txn-combo" autoFocus options={[{ id: '', label: 'Uncategorized' }, ...categoryOptions]} value={categoryId} onChange={(id) => { setCategoryId(id); setMoreCategories(false) }} placeholder="Search categories" />
             )}
           </div>
         )}
@@ -201,10 +206,10 @@ export function TransactionForm({
         {showNote ? (
           <label className="txn-field">
             Note
-            <textarea rows={2} maxLength={1000} autoFocus={!transaction} value={notes} onChange={(event) => setNotes(event.target.value)} />
+            <textarea rows={2} maxLength={1000} autoFocus={focusNote} value={notes} onChange={(event) => setNotes(event.target.value)} />
           </label>
         ) : (
-          <button type="button" className="text-button txn-note-link" onClick={() => setShowNote(true)}><Plus size={14} /> Add a note</button>
+          <button type="button" className="text-button txn-note-link" onClick={() => { setShowNote(true); setFocusNote(true) }}><Plus size={14} /> Add a note</button>
         )}
         {transaction && (
           <label className="txn-field">
@@ -214,6 +219,7 @@ export function TransactionForm({
         )}
       </div>
       <div className="txn-footer">
+        {added && <p className="txn-added" role="status">{added}</p>}
         <button className="button button-primary" disabled={saving} type="submit">
           {saving ? 'Saving…' : transaction ? 'Save changes' : 'Add transaction'}
         </button>

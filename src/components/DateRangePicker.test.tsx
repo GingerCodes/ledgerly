@@ -48,4 +48,28 @@ describe('DateRangePicker', () => {
     expect(screen.getByLabelText('From')).toBeTruthy()
     expect(screen.getByRole('dialog')).toBeTruthy()
   })
+
+  it('moves focus into the panel on open and back to the field on Escape', () => {
+    setup()
+    const trigger = screen.getByRole('button', { name: /Period/ })
+    fireEvent.click(trigger)
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Year to date' }))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('arrow keys browse the quick periods without choosing or closing', () => {
+    const onChange = setup()
+    fireEvent.click(screen.getByRole('button', { name: /Period/ }))
+    fireEvent.keyDown(screen.getByRole('radio', { name: 'Year to date' }), { key: 'ArrowLeft' })
+    expect(onChange).not.toHaveBeenCalled()
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Last month' }))
+  })
+
+  it('explains an inverted custom range straight away', () => {
+    setup('2026-09-01', '2026-08-01')
+    fireEvent.click(screen.getByRole('button', { name: /Period/ }))
+    expect(screen.getByRole('alert').textContent).toContain('start date on or before')
+  })
 })

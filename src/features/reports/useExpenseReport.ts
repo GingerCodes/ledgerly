@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { categoryDescendantIds, isIsoDate } from '../../domain/models'
 import { reportInsights, summarizeExpenseReport, type ReportType } from '../../domain/reports'
 import { exportTransactionsCsv } from '../../data/transactions-csv'
-import { CURRENT_DATE } from '../../lib/dates'
+import { todayIso } from '../../lib/dates'
 import { currentPeriodYear, makePeriod, type PeriodMode } from '../../lib/period'
 import { downloadFile } from '../../lib/format'
 import { useFinance, useFinanceQuery } from '../../app/finance-context'
@@ -26,19 +26,24 @@ export function useExpenseReport(mode: PeriodMode) {
   const { categories, clearNotice, showSuccess, showError } = useFinance()
   const periodStart = makePeriod(mode, currentPeriodYear(mode)).startDate
   const [reportStartDate, setReportStartDate] = useState(periodStart)
-  const [reportEndDate, setReportEndDate] = useState(CURRENT_DATE)
+  const [reportEndDate, setReportEndDate] = useState(todayIso)
   const [reportCategoryId, setReportCategoryId] = useState(ALL_CATEGORIES)
   const [includeReportSubcategories, setIncludeReportSubcategories] = useState(true)
   const [reportAccountId, setReportAccountId] = useState(ALL_ACCOUNTS)
   const [reportType, setReportType] = useState<ReportType>('expense')
   const [reportFilters, setReportFilters] = useState<ExpenseReportFilters | null>(null)
+  // Switching between expenses and income re-runs an already generated report, so the results never contradict the switch.
+  const chooseReportType = (type: ReportType) => {
+    setReportType(type)
+    setReportFilters((filters) => filters ? { ...filters, type } : filters)
+  }
 
   // Switching between financial and calendar year restarts the report from the new period's start.
   const [appliedPeriodStart, setAppliedPeriodStart] = useState(periodStart)
   if (appliedPeriodStart !== periodStart) {
     setAppliedPeriodStart(periodStart)
     setReportStartDate(periodStart)
-    setReportEndDate(CURRENT_DATE)
+    setReportEndDate(todayIso())
     setReportFilters(null)
   }
   const [reportError, setReportError] = useState('')
@@ -97,7 +102,7 @@ export function useExpenseReport(mode: PeriodMode) {
   return {
     reportStartDate, setReportStartDate, reportEndDate, setReportEndDate,
     setReportRange: (start: string, end: string) => { setReportStartDate(start); setReportEndDate(end) },
-    reportType, setReportType, reportAccountId, setReportAccountId, reportCategoryId, setReportCategoryId, includeReportSubcategories, setIncludeReportSubcategories,
+    reportType, setReportType: chooseReportType, reportAccountId, setReportAccountId, reportCategoryId, setReportCategoryId, includeReportSubcategories, setIncludeReportSubcategories,
     reportFilters, reportError, reportTransactions, reportSummary, insights,
     generateExpenseReport, exportExpenseReport,
   }
