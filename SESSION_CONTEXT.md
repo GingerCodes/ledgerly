@@ -77,6 +77,8 @@ The user selected Supabase as the cloud source of truth. Do not create test tran
 
 ## Verification state
 
+- End-to-end tests: `e2e/*.e2e.ts` (Playwright, `playwright.config.ts`; projects `desktop` and `phone`). The web server is the production build served by `vite preview` on port 4173 with fake `SB_URL`/`SB_ANON_KEY`; `e2e/support/fixtures.ts` answers every Supabase call (snapshot, save, auth), fixes the clock to 29 Nov 2026 and records saves (`saved`). Service workers are blocked and motion reduced for steady tests. `npm run e2e` runs in the deploy workflow after the unit tests (a failure stops the deploy; the HTML report is kept as an artifact). `visual.e2e.ts` is local-only screenshot comparison (`npm run e2e:visual:update` then `npm run e2e:visual`; pictures in git-ignored `e2e/__visual__/`). Name new specs `*.e2e.ts` so Vitest ignores them.
+
 - TypeScript runs in `strict` mode (`tsconfig.app.json`, `tsconfig.node.json`); `npm run typecheck` (`tsc -b`) runs in CI before lint results are trusted and before deploy, as well as inside `npm run build`.
 
 - 23 test files, 64 tests pass (`npm test`); `npm run lint` and `npm run build` pass. Tests use a real in-memory SQLite database with a fake Supabase client (`src/test-support/fake-supabase.ts`) and jsdom + Testing Library for components. The SQL functions are not tested outside a real Supabase project.

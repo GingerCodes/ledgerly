@@ -25,3 +25,8 @@ dist-ssr/
 .vercel
 .env*
 .DS_Store
+
+# Playwright
+e2e/__visual__/
+test-results/
+playwright-report/

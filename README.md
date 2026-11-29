@@ -138,8 +138,14 @@ supabase/migrations/   SQL schema, RLS, and RPC functions, applied in file-name 
 npm run dev      # Vite dev server on http://localhost:5173
 npm run lint     # oxlint
 npm test         # Vitest (node environment; jsdom for files marked "@vitest-environment jsdom")
+npm run typecheck # tsc -b (strict)
 npm run build    # type-check and production build
+npm run e2e      # Playwright end-to-end tests in a real browser (desktop and phone)
 ```
+
+**End-to-end tests** (`e2e/`, Playwright) build the app and drive it in Chromium as a desktop and as a Pixel 7 phone, with every Supabase call answered by the test (`e2e/support/fixtures.ts`; no real project or secrets involved). They cover sign-in routing, that every screen fits the width, the add-transaction dialog (keyboard, focus, bottom sheet), and reports and filters. First time: `npx playwright install chromium`. They run in CI before each deploy.
+
+**Screenshot comparison for CSS work** is local only (the pictures depend on your machine's fonts): on `main` run `npm run e2e:visual:update`, make your changes, then `npm run e2e:visual` to see every screen that changed (both palettes, light and dark). The pictures go in the git-ignored `e2e/__visual__/`.
 
 Tests run the real in-memory SQLite layer against a fake Supabase client (`src/test-support/fake-supabase.ts`); the SQL functions themselves are only exercised against a real Supabase project. Merges to `main` deploy to production, so work on a branch and open a pull request.
 
