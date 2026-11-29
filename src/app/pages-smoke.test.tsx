@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module'
-import { renderToString } from 'react-dom/server'
+import { Writable } from 'node:stream'
+import { renderToPipeableStream, renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { FinanceDatabase } from '../data/finance-database'
@@ -33,6 +34,16 @@ const snapshot = {
   }],
 }
 
+/** Like renderToString, but waits for lazily loaded screens to finish downloading. */
+function renderWhenReady(node: React.ReactNode): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let html = ''
+    const sink = new Writable({ write(chunk, _encoding, done) { html += String(chunk); done() } })
+    sink.on('finish', () => resolve(html))
+    const stream = renderToPipeableStream(node, { onAllReady: () => stream.pipe(sink), onError: reject })
+  })
+}
+
 function ReportsHarness() {
   return <ReportsPage report={useExpenseReport('financial')} mode="financial" onEditTransaction={() => undefined} />
 }
@@ -56,15 +67,15 @@ describe('pages render', () => {
     expect(render(<CategoriesPage />)).toContain('Food')
     expect(render(<BackupPage />)).toContain('Import transactions from CSV')
 
-    const shellAt = (path: string) => render(<AppShell userName="Alex Jose" fullName="Alex Jose" email="me@example.com" onSignOut={async () => null} onUpdateName={async () => null} yearView="financial" onUpdateYearView={async () => null} />, path)
+    const shellAt = (path: string) => renderWhenReady(<MemoryRouter initialEntries={[path]}><FinanceProvider database={database}><AppShell userName="Alex Jose" fullName="Alex Jose" email="me@example.com" onSignOut={async () => null} onUpdateName={async () => null} yearView="financial" onUpdateYearView={async () => null} /></FinanceProvider></MemoryRouter>)
     // each URL renders its own screen
-    expect(shellAt('/transactions')).toContain('Search descriptions')
-    expect(shellAt('/reports')).toContain('Generate report')
-    expect(shellAt('/accounts')).toContain('Balance snapshots')
-    expect(shellAt('/accounts')).toContain('Funded from')
-    expect(shellAt('/settings/categories')).toContain('Backup &amp; import')
-    expect(shellAt('/settings/account')).toContain('Delete my account')
-    const shell = shellAt('/overview')
+    expect(await shellAt('/transactions')).toContain('Search descriptions')
+    expect(await shellAt('/reports')).toContain('Generate report')
+    expect(await shellAt('/accounts')).toContain('Balance snapshots')
+    expect(await shellAt('/accounts')).toContain('Funded from')
+    expect(await shellAt('/settings/categories')).toContain('Backup &amp; import')
+    expect(await shellAt('/settings/account')).toContain('Delete my account')
+    const shell = await shellAt('/overview')
     expect(shell).toContain('Alex Jose')
     expect(shell).toContain('me@example.com')
     expect(shell).toContain('Sign out')

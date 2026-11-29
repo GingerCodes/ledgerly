@@ -1,7 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Logo } from './components/Logo'
 import { AppRoutes } from './app/AppRoutes'
-import { AppShell } from './app/AppShell'
 import { FinanceProvider } from './app/FinanceProvider'
 import { useAuthSession } from './app/useAuthSession'
 import { useFinanceDatabase } from './app/useFinanceDatabase'
@@ -10,6 +9,9 @@ import { isStandalone } from './lib/install'
 import { applyTheme, loadTheme } from './lib/theme'
 import { displayName, fullName, yearViewOf } from './lib/user'
 import { AuthScreen } from './features/auth/AuthScreen'
+// The private app (and its database engine) is only downloaded once someone is signed in, so the landing and sign-in pages stay small.
+const AppShell = lazy(() => import('./app/AppShell').then((module) => ({ default: module.AppShell })))
+
 import './App.css'
 import './motion.css'
 
@@ -34,7 +36,9 @@ function App() {
     </Splash>
   ) : (
     <FinanceProvider database={database}>
+      <Suspense fallback={<Splash title="Ledgerly"><p>Loading…</p><div className="loading-bar" aria-hidden="true" /></Splash>}>
       <AppShell userName={displayName(auth.session.user)} fullName={fullName(auth.session.user)} email={auth.session.user.email} onSignOut={auth.signOut} onUpdateName={auth.updateFullName} yearView={yearViewOf(auth.session.user)} onUpdateYearView={auth.updateYearView} />
+      </Suspense>
     </FinanceProvider>
   )
 
