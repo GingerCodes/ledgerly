@@ -68,7 +68,8 @@ The user selected Supabase as the cloud source of truth. Do not create test tran
 
 ## Deployment (important)
 
-- Merging to `main` deploys to production. The only deploy path is `.github/workflows/deploy-vercel.yml`: lint, tests, `vercel deploy --prod` (Vercel builds remotely), then a GitHub release tagged `vYYYY.MM.DD-<run number>`. `vercel.json` disables Vercel's own Git deployments (no previews).
+- Merging to `main` deploys to production. The only deploy path is `.github/workflows/deploy-vercel.yml`: the shared `verify` steps (`.github/actions/verify`: lint, typecheck, unit tests, Playwright e2e), `vercel deploy --prod` (Vercel builds remotely), then a GitHub release tagged `vYYYY.MM.DD-<run number>`. `vercel.json` disables Vercel's own Git deployments (no previews).
+- Pull requests run the same `verify` steps through `.github/workflows/checks.yml` (no secrets). Branch protection (require the Checks job) is a repository setting, not in the code.
 - Build happens on Vercel because `SB_URL` / `SB_ANON_KEY` are Sensitive variables that `vercel pull` cannot read (it wrote `[SENSITIVE]` placeholders and the app reported "not configured").
 - Secrets: `VERCEL_TOKEN` (secret), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (variables). A bad or wrong-scope token fails at "Could not retrieve Project Settings".
 - Queued runs are cancelled when a newer one waits (concurrency group), so rapid merges may show "cancelled" runs and skip tag numbers; the newest run includes everything.
