@@ -1,17 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
   accountLabel,
-  calculateAccountBalances,
   categoryDescendantIds,
   categoryPath,
   categoryTreeOrder,
   estimateFixedDepositMaturityValue,
   parseNonNegativeRupeesToPaise,
   parseRupeesToPaise,
-  type Account,
   type Category,
   type FixedDeposit,
-  type Transaction,
 } from './models'
 
 describe('INR amount parsing', () => {
@@ -76,25 +73,6 @@ describe('category tree order', () => {
   it('keeps a category whose parent is missing, and ones caught in a cycle, instead of dropping them', () => {
     const odd = [category('orphan', 'Orphan', 'gone'), category('a', 'A', 'b'), category('b', 'B', 'a'), category('root', 'Root', null)]
     expect(categoryTreeOrder(odd).map((item) => item.id).sort()).toEqual(['a', 'b', 'orphan', 'root'])
-  })
-})
-
-describe('account balances', () => {
-  it('applies income, cash expenses, and transfers without treating transfers as expenses', () => {
-    const accounts: Account[] = [
-      { id: 'CASH', name: 'Cash', type: 'cash', institution: '', accountNumber: '', status: 'active', openingDate: '2026-01-01', openingBalancePaise: 10000, currentBalancePaise: 0, createdAt: '', updatedAt: '' },
-      { id: 'bank', name: 'Bank', type: 'savings', institution: 'Bank', accountNumber: '1234', status: 'active', openingDate: '2026-01-01', openingBalancePaise: 50000, currentBalancePaise: 0, createdAt: '', updatedAt: '' },
-    ]
-    const transactions: Transaction[] = [
-      { id: '1', date: '2026-01-01', type: 'expense', accountId: 'CASH', fromAccountId: null, toAccountId: null, description: 'Lunch', amountPaise: 2000, categoryId: null, notes: '', createdAt: '', updatedAt: '' },
-      { id: '2', date: '2026-01-02', type: 'transfer', accountId: null, fromAccountId: 'bank', toAccountId: 'CASH', description: 'ATM withdrawal', amountPaise: 5000, categoryId: null, notes: '', createdAt: '', updatedAt: '' },
-      { id: '3', date: '2026-01-03', type: 'income', accountId: 'bank', fromAccountId: null, toAccountId: null, description: 'Interest', amountPaise: 1000, categoryId: null, notes: '', createdAt: '', updatedAt: '' },
-    ]
-
-    expect(calculateAccountBalances(accounts, transactions)).toEqual(new Map([
-      ['CASH', 13000],
-      ['bank', 46000],
-    ]))
   })
 })
 

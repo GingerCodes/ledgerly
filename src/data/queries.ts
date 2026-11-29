@@ -1,4 +1,5 @@
 import type { Database, SqlValue } from 'sql.js'
+import { accountBalances, type Movement } from '../domain/balances'
 import {
   categoryTreeOrder,
   isIsoDate,
@@ -22,24 +23,23 @@ import {
   readTransaction,
 } from './rows'
 
+/** Just the columns that move money: all a balance needs, without loading every transaction in full. */
+function getMovements(database: Database): Movement[] {
+  return queryRows(database, 'SELECT date, type, account_id, from_account_id, to_account_id, amount_paise FROM transactions').map((row) => ({
+    date: readString(row, 'date'),
+    type: readString(row, 'type') as TransactionType,
+    accountId: readNullableString(row, 'account_id'),
+    fromAccountId: readNullableString(row, 'from_account_id'),
+    toAccountId: readNullableString(row, 'to_account_id'),
+    amountPaise: readInteger(row, 'amount_paise'),
+  }))
+}
+
+/** Accounts with their current balance, worked out by `accountBalances` (src/domain/balances.ts). */
 export function getAccounts(database: Database): Account[] {
-  return queryRows(database,
-    `SELECT a.*,
-      a.opening_balance_paise - COALESCE((SELECT SUM(f.principal_paise) FROM fixed_deposits f WHERE f.funding_account_id = a.id), 0) + COALESCE((SELECT SUM(f.principal_paise) FROM fixed_deposits f WHERE f.status = 'closed' AND (f.funding_account_id IS NOT NULL OR f.principal_returned = 1) AND COALESCE(f.linked_account_id, f.funding_account_id) = a.id), 0) + COALESCE(SUM(
-        CASE
-          WHEN t.type = 'income' AND t.account_id = a.id THEN t.amount_paise
-          WHEN t.type = 'expense' AND t.account_id = a.id THEN -t.amount_paise
-          WHEN t.type = 'transfer' AND t.to_account_id = a.id THEN t.amount_paise
-          WHEN t.type = 'transfer' AND t.from_account_id = a.id THEN -t.amount_paise
-          ELSE 0
-        END
-      ), 0) AS current_balance_paise
-     FROM accounts a
-     LEFT JOIN transactions t
-       ON t.account_id = a.id OR t.from_account_id = a.id OR t.to_account_id = a.id
-     GROUP BY a.id
-     ORDER BY CASE WHEN a.id = 'CASH' THEN 0 ELSE 1 END, a.name`,
-  ).map(readAccount)
+  const accounts = queryRows(database, `SELECT * FROM accounts ORDER BY CASE WHEN id = 'CASH' THEN 0 ELSE 1 END, name`).map((row) => readAccount(row))
+  const balances = accountBalances(accounts, getMovements(database), getFixedDeposits(database))
+  return accounts.map((account) => ({ ...account, currentBalancePaise: balances.get(account.id) ?? 0 }))
 }
 
 export function getCategories(database: Database): Category[] {
@@ -139,37 +139,20 @@ export function getFixedDeposits(database: Database): FixedDeposit[] {
   ).map(readFixedDeposit)
 }
 
+/** Balance snapshots, each with the balance the app calculates for that account on that day (to compare with the reported one). */
 export function getBalanceSnapshots(database: Database): BalanceSnapshot[] {
-  return queryRows(database,
-    `SELECT s.*,
-      a.opening_balance_paise - COALESCE((
-        SELECT SUM(f.principal_paise) FROM fixed_deposits f
-        WHERE f.funding_account_id = s.account_id AND f.start_date <= s.date
-      ), 0) + COALESCE((
-        SELECT SUM(f.principal_paise) FROM fixed_deposits f
-        WHERE f.status = 'closed' AND (f.funding_account_id IS NOT NULL OR f.principal_returned = 1)
-          AND COALESCE(f.linked_account_id, f.funding_account_id) = s.account_id
-          AND COALESCE(f.closed_date, substr(f.updated_at, 1, 10)) <= s.date
-      ), 0) + COALESCE((
-        SELECT SUM(
-          CASE
-            WHEN t.type = 'income' AND t.account_id = s.account_id THEN t.amount_paise
-            WHEN t.type = 'expense' AND t.account_id = s.account_id THEN -t.amount_paise
-            WHEN t.type = 'transfer' AND t.to_account_id = s.account_id THEN t.amount_paise
-            WHEN t.type = 'transfer' AND t.from_account_id = s.account_id THEN -t.amount_paise
-            ELSE 0
-          END
-        )
-        FROM transactions t
-        WHERE t.date <= s.date
-          AND (t.account_id = s.account_id
-            OR t.from_account_id = s.account_id
-            OR t.to_account_id = s.account_id)
-      ), 0) AS calculated_balance_paise
-     FROM balance_snapshots s
-     JOIN accounts a ON a.id = s.account_id
-     ORDER BY s.date DESC, s.created_at DESC`,
-  ).map(readBalanceSnapshot)
+  const accounts = queryRows(database, 'SELECT id, opening_balance_paise FROM accounts').map((row) => ({
+    id: readString(row, 'id'),
+    openingBalancePaise: readInteger(row, 'opening_balance_paise'),
+  }))
+  const movements = getMovements(database)
+  const deposits = getFixedDeposits(database)
+  return queryRows(database, 'SELECT * FROM balance_snapshots ORDER BY date DESC, created_at DESC').map((row) => {
+    const accountId = readString(row, 'account_id')
+    const account = accounts.find((item) => item.id === accountId)
+    const calculated = account ? accountBalances([account], movements, deposits, readString(row, 'date')).get(accountId) ?? 0 : 0
+    return readBalanceSnapshot(row, calculated)
+  })
 }
 
 /** Totals for transactions dated from `startDate` to `endDate` inclusive (ISO dates). */

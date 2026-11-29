@@ -28,7 +28,8 @@ export function readBoolean(row: SqlRow, column: string): boolean {
   return readInteger(row, column) === 1
 }
 
-export function readAccount(row: SqlRow): Account {
+/** `currentBalancePaise` is not stored: the caller works it out (see src/domain/balances.ts). */
+export function readAccount(row: SqlRow, currentBalancePaise = 0): Account {
   return {
     id: readString(row, 'id'),
     name: readString(row, 'name'),
@@ -38,7 +39,7 @@ export function readAccount(row: SqlRow): Account {
     status: readString(row, 'status') as Account['status'],
     openingDate: readString(row, 'opening_date'),
     openingBalancePaise: readInteger(row, 'opening_balance_paise'),
-    currentBalancePaise: readInteger(row, 'current_balance_paise'),
+    currentBalancePaise,
     createdAt: readString(row, 'created_at'),
     updatedAt: readString(row, 'updated_at'),
   }
@@ -93,13 +94,14 @@ export function readFixedDeposit(row: SqlRow): FixedDeposit {
   }
 }
 
-export function readBalanceSnapshot(row: SqlRow): BalanceSnapshot {
+/** `calculatedBalancePaise` is not stored: the caller works it out (see src/domain/balances.ts). */
+export function readBalanceSnapshot(row: SqlRow, calculatedBalancePaise = 0): BalanceSnapshot {
   return {
     id: readString(row, 'id'),
     accountId: readString(row, 'account_id'),
     date: readString(row, 'date'),
     reportedBalancePaise: readInteger(row, 'reported_balance_paise'),
-    calculatedBalancePaise: readInteger(row, 'calculated_balance_paise'),
+    calculatedBalancePaise,
     source: readString(row, 'source'),
     notes: readString(row, 'notes'),
     createdAt: readString(row, 'created_at'),
