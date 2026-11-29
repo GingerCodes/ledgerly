@@ -1,10 +1,11 @@
 /**
- * The Privacy, Terms and Support pages, written in plain English for a hobby project: no obligations beyond what is said here.
- * Keep this in step with what the app really does (see README: Google Analytics, account deletion, backups).
- * Inline links are written as [text](address); addresses starting with / stay inside the app.
+ * The Privacy, Terms and Support pages. Ledgerly is an open-source project (MIT licence) maintained on a best-effort basis,
+ * and the pages say so plainly. Keep them in step with what the app really does (see README: Google Analytics,
+ * account deletion, backups). Inline links are written as [text](address); addresses starting with / stay inside the app.
  */
 export const REPO_URL = 'https://github.com/GingerCodes/ledgerly'
 export const ISSUES_URL = `${REPO_URL}/issues`
+export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
 export const UPDATED = '29 November 2026'
 
 export type Block = { heading: string; paragraphs?: string[]; list?: string[]; /** Questions and answers, shown as expandable items. */ qa?: Array<{ q: string; a: string }> }
@@ -21,156 +22,169 @@ export interface LegalDocument {
 
 export const PRIVACY: LegalDocument = {
   path: '/privacy',
-  title: 'Privacy',
+  title: 'Privacy Policy',
   name: 'Privacy',
   dated: true,
-  summary: 'Ledgerly is a hobby project run by one person. This page says, in plain words, what it stores about you, who else touches that data, and how to get rid of it.',
+  summary: 'Ledgerly is an open-source personal finance tracker. This policy explains what information the hosted service stores, how it is used, who else processes it, and how you can export or delete it.',
   blocks: [
     {
-      heading: 'The short version',
+      heading: 'Summary',
       list: [
-        'Ledgerly stores what you type into it so that it can show it back to you. That is the only reason it is stored.',
-        'It does not show ads, and it does not sell your data.',
-        'Usage analytics are off unless you click Allow, and they never include your name, email, amounts or descriptions.',
-        'You can export your data, and you can delete your account and everything in it yourself, at any time.',
+        'Ledgerly stores the information you enter so that it can display it back to you across your devices. It is not used for any other purpose.',
+        'Ledgerly does not display advertising and does not sell personal information.',
+        'Usage analytics are disabled unless you opt in, and they never include your name, email address, amounts or descriptions.',
+        'You can export your data and permanently delete your account and all associated data yourself at any time.',
       ],
     },
     {
-      heading: 'What is stored',
-      paragraphs: ['Your account:'],
+      heading: 'Information we store',
+      paragraphs: ['Account information:'],
       list: [
-        'your email address, and your name if you give it or sign in with Google;',
-        'how you sign in (email and password, or Google). Passwords are handled by the sign-in service and are stored scrambled; I never see them;',
-        'a few settings saved to your account, such as the year view (financial or calendar year).',
+        'your email address and, if you provide it or sign in with Google, your name;',
+        'the method you use to sign in (email and password, or Google). Passwords are handled by the authentication provider and are stored in hashed form; the maintainers never see them;',
+        'preferences saved to your account, such as the year view (financial or calendar year).',
       ],
     },
     {
-      heading: 'What you enter',
-      paragraphs: ['Everything you put into Ledgerly is stored in your account so that it is there on all your devices:'],
+      heading: 'Information you enter',
+      paragraphs: ['Everything you add to Ledgerly is stored in your account so that it is available on all of your devices:'],
       list: [
-        'accounts and fixed deposits: the bank name, the account or reference number as you type it, opening balances and dates;',
-        'transactions, categories, notes, reported balances and the history of edits to a transaction.',
+        'accounts and fixed deposits, including the institution name, the account or reference number as you enter it, opening balances and dates;',
+        'transactions, categories, notes, reported balances and the edit history of a transaction.',
       ],
     },
     {
-      heading: 'What not to enter',
-      paragraphs: ['Ledgerly records your finances; it does not need and should never be given passwords, PINs, card numbers or any bank login. Please do not put them in notes or descriptions. Account numbers are shown masked in the app, but they are stored as typed, so type only as much as you are comfortable with (the last few digits are enough).'],
+      heading: 'Information you should not enter',
+      paragraphs: ['Ledgerly records your finances. It does not need, and you should never enter, passwords, PINs, card numbers or online-banking credentials, including in notes and descriptions. Account numbers are masked on screen but are stored exactly as entered, so we recommend entering only as much as you are comfortable with, for example the last four digits.'],
     },
     {
-      heading: 'Stored on your own device',
-      paragraphs: ['Some things stay in your browser and are not sent to me: your colour theme and mode, how you last signed in, whether you dismissed the install banner, and your analytics choice.'],
+      heading: 'Information stored on your device',
+      paragraphs: ['Some preferences are kept in your browser and are not sent to Ledgerly\'s servers: your colour theme and mode, the way you last signed in, whether you dismissed the install prompt, and your analytics choice.'],
     },
     {
-      heading: 'Who else handles your data',
-      paragraphs: ['Ledgerly runs on other companies\' services, which process data under their own policies:'],
+      heading: 'How information is used',
+      paragraphs: ['Your information is used to authenticate you, to store and display your records, and to keep the service secure and working. It is not used for profiling or advertising.'],
+    },
+    {
+      heading: 'Service providers',
+      paragraphs: ['Ledgerly relies on third-party services, each of which processes data under its own privacy policy:'],
       list: [
-        '[Supabase](https://supabase.com/privacy) hosts the database and handles sign-in. This is where your account and finances are stored.',
-        '[Vercel](https://vercel.com/legal/privacy-policy) serves the website and app files.',
-        '[Google](https://policies.google.com/privacy) handles "Continue with Google" if you use it, and Google Analytics if you allow it (below).',
+        '[Supabase](https://supabase.com/privacy) hosts the database and provides authentication. Your account and finances are stored here.',
+        '[Vercel](https://vercel.com/legal/privacy-policy) hosts the website and application files.',
+        '[Google](https://policies.google.com/privacy) provides "Continue with Google" if you choose to use it, and Google Analytics if you opt in (see below).',
       ],
     },
     {
       heading: 'Analytics',
       paragraphs: [
-        'Nothing is sent and no Google script is loaded until you click Allow on the "Help improve Ledgerly?" banner. If you allow it, Ledgerly tells Google Analytics which screen was opened (such as /overview) so I can see which parts get used. It never sends your name, email, user ID, amounts, descriptions or account details. Google still receives the usual details any website visit includes, such as your IP address, browser and device.',
-        'You can change your mind in Settings → Account → Usage analytics.',
+        'Analytics are off by default. No analytics script is loaded and nothing is sent until you select Allow on the "Help improve Ledgerly?" banner. If you opt in, Ledgerly reports which screen was opened (for example /overview) to Google Analytics so that the maintainers can understand which features are used. It never sends your name, email address, user identifier, amounts, descriptions or account details. As with any website visit, Google also receives technical information such as your IP address, browser and device.',
+        'You can withdraw consent at any time under Settings → Account → Usage analytics.',
       ],
     },
     {
-      heading: 'How it is protected, and the honest limits',
+      heading: 'Security',
       list: [
-        'Data travels over encrypted connections (HTTPS).',
-        'The database has access rules so that one account cannot read another account\'s data.',
-        'The backup file you can download is encrypted with a passphrase you choose; if you lose the passphrase, nobody can open it.',
-        'As the person who runs Ledgerly, I can technically reach the database through the hosting dashboard. I do not go looking at anyone\'s finances, but no technical lock stops me, and nobody can promise perfect security, least of all a hobby project.',
+        'Information is transmitted over encrypted connections (HTTPS).',
+        'The database enforces access rules so that an account can only read its own records.',
+        'The backup file you can download is encrypted with a passphrase of your choice. If you lose the passphrase, the backup cannot be recovered.',
+        'The maintainers can technically access the hosted database through the infrastructure dashboard. They do not access user data except where necessary to operate, secure or repair the service. No online service can guarantee absolute security, and this is a community-maintained project provided without warranty.',
       ],
     },
     {
-      heading: 'Your choices',
+      heading: 'Your choices and rights',
       list: [
-        'See and export it: Settings → Backup & import downloads your transactions as CSV files and a complete encrypted backup.',
-        'Change your name: Settings → Account.',
-        'Delete it: Settings → Account → Delete my account removes your account and all of your data for good. It cannot be undone. The hosting providers may keep their own short-lived backups for a limited time under their own policies.',
+        'Access and export: Settings → Backup & import lets you download your transactions as CSV files and a complete encrypted backup.',
+        'Correction: you can edit your records at any time, and your name under Settings → Account.',
+        'Deletion: Settings → Account → Delete my account permanently removes your account and all of your data. This cannot be undone. Our hosting providers may retain short-lived backups for a limited period under their own policies.',
       ],
     },
     {
-      heading: 'How long it is kept',
-      paragraphs: ['Until you delete your account, or until Ledgerly is shut down (see the [terms](/terms) for what that means).'],
+      heading: 'Retention',
+      paragraphs: ['Your information is kept until you delete your account or the service is discontinued (see the [Terms of Use](/terms)).'],
     },
     {
       heading: 'Children',
-      paragraphs: ['Ledgerly is for adults managing their own money and is not meant for anyone under 18.'],
+      paragraphs: ['Ledgerly is intended for adults managing their own finances and is not directed at anyone under the age of 18.'],
     },
     {
-      heading: 'Changes and questions',
-      paragraphs: [
-        'If this page changes, the date above changes with it. Ledgerly is a hobby project: this page describes how it works today, in plain language, and is not a formal contract.',
-        'For questions see [Support](/support). Support requests are public, so please never put personal or financial details in them.',
-      ],
+      heading: 'Changes to this policy',
+      paragraphs: ['We may update this policy from time to time. The date at the top of the page shows when it last changed. This page describes how the service works today in plain language and is not a formal contract.'],
+    },
+    {
+      heading: 'Contact',
+      paragraphs: ['Questions about privacy can be raised through [Support](/support). Support requests are public, so please do not include personal or financial information in them.'],
     },
   ],
 }
 
 export const TERMS: LegalDocument = {
   path: '/terms',
-  title: 'Terms of use',
+  title: 'Terms of Use',
   name: 'Terms',
   dated: true,
-  summary: 'Ledgerly is a free hobby project, offered as it is. These terms are short on purpose. The main point: use it if it is useful, but I do not owe you anything.',
+  summary: 'These terms apply to your use of the free hosted version of Ledgerly, an open-source personal finance tracker. By creating an account or using the service you agree to them.',
   blocks: [
     {
-      heading: 'The short version',
+      heading: 'Summary',
       list: [
-        'It is free, personal and run in spare time, by one person.',
-        'It comes with no promises: it may have bugs, go down, change or stop at any time.',
-        'I am not responsible for what happens if you rely on it. Keep your own backups and check important numbers with your bank.',
+        'Ledgerly is free, open-source software and a hosted service maintained on a best-effort basis.',
+        'The service is provided "as is", without warranties or guaranteed availability, and may change or be discontinued.',
+        'It is a record-keeping tool and not financial advice. Keep your own backups and verify important figures with your bank.',
       ],
     },
     {
-      heading: 'What Ledgerly is',
+      heading: 'About the service',
       paragraphs: [
-        'A tool for recording and looking at your own money in rupees: accounts, transactions, fixed deposits and reports. It is not a bank, it does not connect to your bank, and it never moves money.',
-        'Numbers such as fixed deposit maturity values and month-end projections are estimates, not bank-confirmed figures. Nothing in Ledgerly is financial, tax, investment or legal advice.',
+        'Ledgerly is a tool for recording and reviewing your own finances in Indian rupees, including accounts, transactions, fixed deposits and reports. It is not a bank or financial institution, it does not connect to your bank, and it never moves money.',
+        'Figures such as fixed deposit maturity values and month-end projections are estimates and are not confirmed by any bank. Nothing in Ledgerly is financial, tax, investment or legal advice.',
       ],
+    },
+    {
+      heading: 'Open-source software',
+      paragraphs: [`The Ledgerly source code is published at [github.com/GingerCodes/ledgerly](${REPO_URL}) under the [MIT License](${LICENSE_URL}). That licence governs the code. These terms govern your use of the hosted service.`],
     },
     {
       heading: 'Your account',
       list: [
-        'You must be 18 or over.',
-        'Give accurate details, keep your sign-in private, and tell me through [Support](/support) if you think someone else has access (without posting your details).',
-        'You are responsible for what you enter and for what you do with the results.',
+        'You must be at least 18 years old.',
+        'You agree to provide accurate information and to keep your sign-in credentials confidential.',
+        'If you believe your account has been accessed without your permission, let us know through [Support](/support) without posting personal details.',
+        'You are responsible for the information you enter and for how you use the results.',
       ],
     },
     {
       heading: 'Your data',
       paragraphs: [
-        'Your data is yours. By using Ledgerly you let it store and process what you enter, only to run the app for you (see [Privacy](/privacy)).',
-        'I do not promise your data will always be available or recoverable. Use Settings → Backup & import to export copies you keep yourself, and do it regularly.',
+        'You retain ownership of your data. By using the service you authorise Ledgerly to store and process it solely to provide the service to you, as described in the [Privacy Policy](/privacy).',
+        'Availability and recovery of your data are not guaranteed. Please use Settings → Backup & import to keep your own copies, and do so regularly.',
       ],
     },
     {
-      heading: 'Using it fairly',
-      paragraphs: ['Please do not use Ledgerly to break the law, to try to reach anyone else\'s data, to overload or attack the service, or to create accounts in bulk or by automated means.'],
+      heading: 'Acceptable use',
+      paragraphs: ['You agree not to use the service unlawfully, to attempt to access another person\'s data, to disrupt or overload the service, or to create accounts in bulk or by automated means.'],
     },
     {
-      heading: 'No promises',
+      heading: 'No warranty',
       paragraphs: [
-        'Ledgerly is provided "as is" and "as available", with no warranty of any kind: not for accuracy, not for being free of bugs, not for being available when you need it, not for fitting your needs.',
-        'Help through [Support](/support) is given when I can, with no promised response time, and there is no service level.',
-        'I can add, change or remove features, pause the service, or shut Ledgerly down completely at any time, with or without notice. I will try to give notice and time to export your data where practical, but I am not obliged to.',
+        'The service is provided "as is" and "as available", without warranties of any kind, express or implied, including accuracy, reliability, availability, merchantability or fitness for a particular purpose.',
+        'Support is provided on a best-effort basis through [Support](/support), with no guaranteed response time and no service-level commitment.',
       ],
     },
     {
-      heading: 'Limit of responsibility',
-      paragraphs: ['To the fullest extent the law allows, I am not liable for any loss or damage from using, or not being able to use, Ledgerly: including wrong or lost data, downtime, or decisions you make using what it shows. Nothing here limits any responsibility that the law does not allow to be limited.'],
+      heading: 'Changes and discontinuation',
+      paragraphs: ['We may add, change or remove features, suspend the service or discontinue it entirely at any time, with or without notice. Where practical we will give advance notice and a reasonable opportunity to export your data, but we are not obliged to.'],
     },
     {
-      heading: 'Ending things',
-      paragraphs: ['You can stop using Ledgerly whenever you like and delete your account in Settings → Account. I can suspend or remove accounts that break these terms, and everything ends if Ledgerly is shut down.'],
+      heading: 'Limitation of liability',
+      paragraphs: ['To the fullest extent permitted by law, the maintainers and contributors are not liable for any loss or damage arising from your use of, or inability to use, the service, including inaccurate or lost data, downtime, or decisions made on the basis of information it displays. Nothing in these terms limits liability that cannot be limited by law.'],
+    },
+    {
+      heading: 'Termination',
+      paragraphs: ['You may stop using Ledgerly and delete your account at any time under Settings → Account. We may suspend or remove accounts that breach these terms, and all accounts end if the service is discontinued.'],
     },
     {
       heading: 'Changes to these terms',
-      paragraphs: ['I may change these terms by updating this page and the date above. Using Ledgerly after a change means you accept it. If part of these terms cannot be enforced, the rest still applies.'],
+      paragraphs: ['We may update these terms by publishing a revised version on this page and updating the date above. Continuing to use the service after a change means you accept the revised terms. If any provision is found to be unenforceable, the remaining provisions continue to apply.'],
     },
   ],
 }
@@ -180,30 +194,34 @@ export const SUPPORT: LegalDocument = {
   title: 'Support',
   name: 'Support',
   dated: false,
-  summary: 'Ledgerly is a hobby project, so help is best effort: I will look when I can, with no guaranteed reply time.',
+  summary: 'Ledgerly is an open-source project maintained on a best-effort basis. Help is provided when the maintainers are able, with no guaranteed response time.',
   blocks: [
     {
-      heading: 'Report a problem or ask something',
+      heading: 'Report a problem or ask a question',
       paragraphs: [
-        `Open an issue on [GitHub](${ISSUES_URL}). A free GitHub account is needed. Helpful details: what you did, what you expected, what happened, your device and browser, and the version shown at the bottom of the app.`,
-        'Issues are public. Never post passwords, account numbers, balances, screenshots with your details, or anything else personal or financial.',
-        'If you have found a security problem, open an issue that says so without any details, and I will work out how to talk to you privately.',
+        `Open an issue on [GitHub](${ISSUES_URL}) (a free GitHub account is required). Helpful details include what you did, what you expected, what happened, your device and browser, and the version shown at the bottom of the app.`,
+        'Issues are public. Never post passwords, account numbers, balances, screenshots that show your details, or any other personal or financial information.',
+        'If you believe you have found a security problem, open an issue that says so without including details, and the maintainers will arrange a private way to follow up.',
       ],
     },
     {
       heading: 'Common questions',
       qa: [
-        { q: 'How do I get my data out?', a: 'Settings → Backup & import. Export transactions as CSV, or download a complete backup protected by your passphrase.' },
-        { q: 'How do I delete my account?', a: 'Settings → Account → Delete my account. It removes everything and cannot be undone.' },
+        { q: 'How do I export my data?', a: 'Go to Settings → Backup & import. You can export transactions as CSV files or download a complete backup protected by your passphrase.' },
+        { q: 'How do I delete my account?', a: 'Go to Settings → Account → Delete my account. This permanently removes your account and all of your data and cannot be undone.' },
         { q: 'I forgot my password.', a: 'There is no password-reset screen yet. If you registered with Google, use "Continue with Google".' },
-        { q: 'The app says it is out of date.', a: 'Reload the page (or reopen the installed app) to get the latest version.' },
-        { q: 'My balance looks wrong.', a: 'Transfers between your accounts move money without counting as income or spending, and fixed deposits are shown separately from savings. Use Accounts → Balance snapshots to compare the app with your bank statement.' },
-        { q: 'Can I install it on my phone?', a: 'Yes: open Ledgerly in your phone\'s browser and use Install, or Add to Home Screen.' },
+        { q: 'The app says it is out of date.', a: 'Reload the page, or reopen the installed app, to get the latest version.' },
+        { q: 'A balance looks wrong.', a: 'Transfers between your accounts move money without counting as income or spending, and fixed deposits are shown separately from savings. Use Accounts → Balance snapshots to compare the app with your bank statement.' },
+        { q: 'Can I install Ledgerly on my phone?', a: 'Yes. Open Ledgerly in your phone\'s browser and choose Install, or Add to Home Screen.' },
       ],
     },
     {
-      heading: 'The small print',
-      paragraphs: ['This is a free project run in spare time, so see the [terms](/terms) and the [privacy page](/privacy) for what to expect.'],
+      heading: 'Source code and contributions',
+      paragraphs: [`Ledgerly is open source under the [MIT License](${LICENSE_URL}). The code, the issue tracker and contribution discussions are on [GitHub](${REPO_URL}).`],
+    },
+    {
+      heading: 'Related pages',
+      paragraphs: ['See the [Terms of Use](/terms) and the [Privacy Policy](/privacy) for what to expect from the service.'],
     },
   ],
 }

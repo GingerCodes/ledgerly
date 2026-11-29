@@ -54,7 +54,7 @@ export function LandingPage({ signedIn }: { signedIn: boolean }) {
           <nav className="landing-nav" aria-label="Sections">
             <a href="#features">Features</a>
             <a href="#how">How it works</a>
-            <a href="#privacy">Privacy</a>
+            <Link to="/privacy">Privacy</Link>
             <a href="#faq">FAQ</a>
           </nav>
           <div className="landing-actions">
