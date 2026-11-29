@@ -1,11 +1,16 @@
+import { sentryVitePlugin } from '@sentry/vite-plugin'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/** Readable error stack traces: source maps are made and sent to Sentry only when an upload token is set (the Vercel build), then deleted from the output. */
+const uploadSourceMaps = Boolean(process.env.SENTRY_AUTH_TOKEN)
 
 export default defineConfig({
   // Expose SB_URL and SB_ANON_KEY (no VITE_ prefix) to the client bundle.
   envPrefix: ['VITE_', 'SB_'],
   build: {
+    sourcemap: uploadSourceMaps ? 'hidden' : false,
     rollupOptions: {
       output: {
         // Libraries change far less often than the app, so keeping them in their own files lets browsers (and the offline cache) reuse them across deploys.
@@ -38,6 +43,14 @@ export default defineConfig({
           { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
         ],
       },
+    }),
+    uploadSourceMaps && sentryVitePlugin({
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      release: { name: process.env.VITE_RELEASE_TAG },
+      sourcemaps: { filesToDeleteAfterUpload: ['dist/**/*.map'] },
+      telemetry: false,
     }),
   ],
 })

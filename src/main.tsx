@@ -14,6 +14,8 @@ import UpdateBanner from './UpdateBanner.tsx'
 
 initAnalytics()
 initTheme()
+// Error tracking: only when a Sentry DSN is configured, and loaded on its own so the pages that do not need it stay small.
+if (import.meta.env.VITE_SENTRY_DSN) void import('./lib/monitoring').then(({ initMonitoring }) => initMonitoring())
 
 // A deploy while the page is open can leave it asking for chunk files that no longer exist; reload once to pick up the new version.
 window.addEventListener('vite:preloadError', (event) => {

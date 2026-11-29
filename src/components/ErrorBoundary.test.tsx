@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isChunkLoadError } from '../lib/chunk-error'
+import * as reporting from '../lib/report-error'
 import { ErrorBoundary } from './ErrorBoundary'
 
 beforeEach(() => { vi.spyOn(console, 'error').mockImplementation(() => undefined) })
@@ -43,6 +44,17 @@ describe('ErrorBoundary', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reload app' }))
     expect(reload).toHaveBeenCalled()
     vi.unstubAllGlobals()
+  })
+})
+
+describe('ErrorBoundary reporting', () => {
+  it('reports the error and where in the component tree it happened', () => {
+    failing = true
+    const report = vi.spyOn(reporting, 'reportError').mockImplementation(() => undefined)
+    render(<ErrorBoundary><Bomb message="render failed" /></ErrorBoundary>)
+    expect(report).toHaveBeenCalledTimes(1)
+    expect((report.mock.calls[0][0] as Error).message).toBe('render failed')
+    expect(report.mock.calls[0][1]).toContain('Bomb')
   })
 })
 
