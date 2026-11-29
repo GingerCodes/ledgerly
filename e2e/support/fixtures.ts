@@ -38,12 +38,13 @@ export const snapshot = {
   transaction_changes: [],
 }
 
-/** The "today" the tests run on, so greetings, "this month" and the like never change. */
-export const TODAY = new Date('2026-11-29T10:00:00')
+/** The "today" the tests run on (10:00 in India), so greetings, "this month" and the like never change, wherever and whenever the tests run. */
+export const TODAY = new Date('2026-11-29T10:00:00+05:30')
 
 const AUTH_KEY = 'sb-e2e-auth-token' // Supabase names it after the first part of the project address (e2e.supabase.co)
+// The sign-in must stay valid on the page's fixed clock (TODAY), not the real one, or the app finds it expired and signs out.
 const session = () => ({
-  access_token: 'a.b.c', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600,
+  access_token: 'a.b.c', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(TODAY.getTime() / 1000) + 365 * 24 * 3600,
   user: { id: '00000000-0000-0000-0000-000000000001', aud: 'authenticated', role: 'authenticated', email: 'a@example.com', app_metadata: {}, user_metadata: { full_name: 'Alex Jose' }, created_at: '2026-12-01T00:00:00Z' },
 })
 
