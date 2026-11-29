@@ -1,0 +1,26 @@
+/* Privacy, Terms and Support pages (they reuse the home page's header and footer). */
+@layer landing {
+  .legal-page { min-height: 100vh; display: flex; flex-direction: column; }
+  .legal-main { flex: 1; padding: 40px 0 64px; }
+  .legal-article { max-width: 760px; color: var(--text-body); }
+  .legal-article h1 { margin: 18px 0 6px; font-size: clamp(28px, 4vw, 38px); }
+  .legal-article h2 { margin: 34px 0 10px; font-size: 20px; }
+  .legal-article p, .legal-article li { font-size: 16px; line-height: 1.65; }
+  .legal-article p { margin: 0 0 12px; }
+  .legal-article ul { margin: 0 0 12px; padding-left: 22px; }
+  .legal-article li { margin-bottom: 6px; }
+  .legal-article a:not(.button) { color: var(--green-text); text-decoration: underline; text-underline-offset: 3px; }
+  .legal-article .legal-summary { margin: 12px 0 8px; color: var(--text-muted); font-size: 18px; }
+  .legal-article .legal-updated { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; }
+  .legal-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text-muted); font-size: 15px; font-weight: 600; text-decoration: none; }
+  .legal-article .faq-list { margin-top: 8px; }
+  .legal-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .legal-links a { display: inline-flex; min-height: 44px; align-items: center; color: var(--text-muted); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .legal-links a:hover { color: var(--green-text); text-decoration: underline; }
+}
+
+@layer landing {
+  .auth-legal { justify-content: center; margin-top: 8px; }
+  .footer-legal { justify-content: center; gap: 2px 14px; }
+  .footer-legal a { min-height: 32px; font-size: 12px; }
+}

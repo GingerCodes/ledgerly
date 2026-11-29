@@ -4,6 +4,7 @@ import { ChevronRight, LockKeyhole, LogOut, Menu } from 'lucide-react'
 import { type Transaction, type TransactionInput } from '../domain/models'
 import { AddMenu, type AddKind } from '../components/AddMenu'
 import { Logo } from '../components/Logo'
+import { LegalLinks } from '../features/legal/LegalLinks'
 import { MobileMenu } from '../components/MobileMenu'
 import { Notice } from '../components/Notice'
 import { OverviewPage } from '../features/overview/OverviewPage'
@@ -149,7 +150,7 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
           </ErrorBoundary>
           </div>
         </main>
-        <footer className="app-footer"><span>Ledgerly · Personal Finance Tracker · <span title="Release and commit this build was made from">{appVersion}</span></span><span><LockKeyhole size={13} /> Stored in your private account</span></footer>
+        <footer className="app-footer"><span>Ledgerly · Personal Finance Tracker · <span title="Release and commit this build was made from">{appVersion}</span></span><LegalLinks className="legal-links footer-legal" /><span><LockKeyhole size={13} /> Stored in your private account</span></footer>
       </div>
 
       {menuOpen && <MobileMenu items={menuSections} onClose={closeMenu} />}

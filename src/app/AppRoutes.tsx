@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { LandingPage } from '../features/landing/LandingPage'
+import { PRIVACY, SUPPORT, TERMS } from '../features/legal/content'
+import { LegalPage } from '../features/legal/LegalPage'
 import { clearAfterLogin, peekAfterLogin, safePath } from '../lib/afterLogin'
 
 function Home({ signedIn, standalone }: { signedIn: boolean; standalone: boolean }) {
@@ -26,7 +28,8 @@ function RequireSignIn({ signedIn, children }: { signedIn: boolean; children: Re
 
 /**
  * The top-level screens. `/` is the marketing home page in a browser and goes straight to sign-in (or the dashboard)
- * in the installed app; `/sign-in` and `/sign-up` are the account forms; everything else is the app and needs a session.
+ * in the installed app; `/sign-in` and `/sign-up` are the account forms; `/privacy`, `/terms` and `/support` are plain pages open to
+ * everyone; everything else is the app and needs a session.
  */
 export function AppRoutes({ signedIn, standalone, authScreen, privateApp }: {
   signedIn: boolean
@@ -39,6 +42,9 @@ export function AppRoutes({ signedIn, standalone, authScreen, privateApp }: {
       <Route path="/" element={<Home signedIn={signedIn} standalone={standalone} />} />
       <Route path="/sign-in" element={<SignInOnly signedIn={signedIn}>{authScreen('sign-in')}</SignInOnly>} />
       <Route path="/sign-up" element={<SignInOnly signedIn={signedIn}>{authScreen('sign-up')}</SignInOnly>} />
+      <Route path="/privacy" element={<LegalPage document={PRIVACY} signedIn={signedIn} />} />
+      <Route path="/terms" element={<LegalPage document={TERMS} signedIn={signedIn} />} />
+      <Route path="/support" element={<LegalPage document={SUPPORT} signedIn={signedIn} />} />
       <Route path="*" element={<RequireSignIn signedIn={signedIn}>{privateApp}</RequireSignIn>} />
     </Routes>
   )

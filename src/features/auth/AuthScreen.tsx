@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { Link, useLocation } from 'react-router'
 import { rememberAfterLogin } from '../../lib/afterLogin'
 import { Logo } from '../../components/Logo'
+import { LegalLinks } from '../legal/LegalLinks'
 import { trackPageView } from '../../lib/analytics'
 import { MAX_NAME_LENGTH } from '../../lib/user'
 
@@ -165,6 +166,7 @@ export function AuthScreen({
             </Link>
           </div>
         )}
+        <LegalLinks className="legal-links auth-legal" />
       </section>
     </main>
   )

@@ -10,7 +10,7 @@ test.skip(!process.env.E2E_VISUAL, 'set E2E_VISUAL=1 (npm run e2e:visual)')
 
 const palettes: Array<Options['palette']> = ['classic', 'aurora']
 const schemes = ['light', 'dark'] as const
-const signedOut = [['landing', '/'], ['signin', '/sign-in'], ['signup', '/sign-up']] as const
+const signedOut = [['landing', '/'], ['signin', '/sign-in'], ['signup', '/sign-up'], ['privacy', '/privacy'], ['terms', '/terms'], ['support', '/support']] as const
 const signedIn = [['overview', '/overview'], ['transactions', '/transactions'], ['accounts', '/accounts'], ['settings-categories', '/settings/categories'], ['settings-backups', '/settings/backups'], ['settings-account', '/settings/account']] as const
 
 for (const palette of palettes) {
