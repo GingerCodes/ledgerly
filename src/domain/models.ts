@@ -256,41 +256,6 @@ export function categoryDescendantIds(categoryId: string, categories: Category[]
   return result
 }
 
-export function calculateAccountBalances(accounts: Account[], transactions: Transaction[]): Map<string, number> {
-  const balances = new Map(
-    accounts.map((account) => [account.id, account.openingBalancePaise]),
-  )
-
-  for (const transaction of transactions) {
-    if (transaction.type === 'transfer') {
-      if (transaction.fromAccountId) {
-        balances.set(
-          transaction.fromAccountId,
-          (balances.get(transaction.fromAccountId) ?? 0) - transaction.amountPaise,
-        )
-      }
-      if (transaction.toAccountId) {
-        balances.set(
-          transaction.toAccountId,
-          (balances.get(transaction.toAccountId) ?? 0) + transaction.amountPaise,
-        )
-      }
-      continue
-    }
-
-    if (!transaction.accountId) continue
-    const change = transaction.type === 'income'
-      ? transaction.amountPaise
-      : -transaction.amountPaise
-    balances.set(
-      transaction.accountId,
-      (balances.get(transaction.accountId) ?? 0) + change,
-    )
-  }
-
-  return balances
-}
-
 export function estimateFixedDepositMaturityValue(fd: FixedDeposit): number {
   const start = new Date(`${fd.startDate}T00:00:00.000Z`)
   const maturity = new Date(`${fd.maturityDate}T00:00:00.000Z`)

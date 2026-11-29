@@ -1,4 +1,5 @@
-import { calculateAccountBalances, closedDateOf, type Account, type FixedDeposit, type Transaction } from './models'
+import { accountBalances } from './balances'
+import { closedDateOf, type Account, type FixedDeposit, type Transaction } from './models'
 
 export interface NetWorthPoint {
   /** `YYYY-MM` */
@@ -20,9 +21,8 @@ function addMonths(month: string, delta: number): string {
  * account balances (opening balance plus transactions up to month end, less deposits funded from the account)
  * and fixed-deposit principal. Accounts count from their opening date.
  *
- * A closed deposit stops counting on its closing date and its principal returns to the account it was paid into
- * (the maturity account, else the funding account), exactly like the balance rule in the database. Interest accrued
- * before closing is not included.
+ * Balances come from `accountBalances` (src/domain/balances.ts), the same rule the Accounts page uses. A closed deposit
+ * stops counting as a deposit on its closing date. Interest accrued before closing is not included.
  */
 export function monthlyNetWorth(input: {
   accounts: Account[]
@@ -44,17 +44,7 @@ export function monthlyNetWorth(input: {
   return Array.from({ length: months }, (_, index) => {
     const month = addMonths(endMonth, index - (months - 1))
     const monthEnd = `${month}-31` // every date in the month sorts at or before this
-    const balances = calculateAccountBalances(accounts, transactions.filter((transaction) => transaction.date <= monthEnd))
-    for (const deposit of deposits) {
-      if (deposit.fundingAccountId && deposit.startDate <= monthEnd) {
-        balances.set(deposit.fundingAccountId, (balances.get(deposit.fundingAccountId) ?? 0) - deposit.principalPaise)
-      }
-      // The principal comes back when the deposit was funded from an account, or when the user said to add it on closing.
-      if (deposit.status === 'closed' && closedDateOf(deposit) <= monthEnd && (deposit.fundingAccountId || deposit.principalReturned)) {
-        const receiving = deposit.linkedAccountId ?? deposit.fundingAccountId
-        if (receiving) balances.set(receiving, (balances.get(receiving) ?? 0) + deposit.principalPaise)
-      }
-    }
+    const balances = accountBalances(accounts, transactions, deposits, monthEnd)
 
     let cashPaise = 0
     let savingsPaise = 0
