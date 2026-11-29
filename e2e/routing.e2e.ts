@@ -30,6 +30,10 @@ test.describe('privacy, terms and support', () => {
   test('are public, link to each other, and the footer of the home page and the sign-in screen reach them', async ({ page }) => {
     await setUp(page, { signedIn: false })
     await page.goto('/')
+    // the Privacy link at the top and the one in the footer lead to the same page
+    const topPrivacy = page.getByRole('navigation', { name: 'Sections' }).getByRole('link', { name: 'Privacy' })
+    if (await topPrivacy.isVisible()) await expect(topPrivacy).toHaveAttribute('href', '/privacy')
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
     await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click()
     await expect(page).toHaveURL(/\/privacy$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()

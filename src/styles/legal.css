@@ -21,6 +21,17 @@
 
 @layer landing {
   .auth-legal { justify-content: center; margin-top: 8px; }
-  .footer-legal { justify-content: center; gap: 2px 14px; }
+  .footer-legal { justify-content: flex-start; gap: 2px 16px; white-space: nowrap; }
   .footer-legal a { min-height: 32px; font-size: 12px; }
+}
+
+/* The home page and legal page footers: brand and tagline on the left, links and log in on the right; stacked and left-aligned on narrow screens. */
+@layer landing {
+  .landing-footer-row { gap: 10px 28px; }
+  .landing-footer-row > .landing-brand + span { margin-right: auto; }
+  @media (max-width: 700px) {
+    .landing-footer-row { flex-direction: column; align-items: flex-start; gap: 8px; padding-block: 24px; }
+    .landing-footer-row > .landing-brand + span { margin-right: 0; }
+    .landing-footer .legal-links { gap: 0 20px; }
+  }
 }

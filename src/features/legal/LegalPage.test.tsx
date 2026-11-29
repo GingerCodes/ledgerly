@@ -15,7 +15,7 @@ const at = (path: string, signedIn = false) => render(
 
 describe('privacy, terms and support pages', () => {
   it('are public: they open when signed out, without sending you to sign in', () => {
-    for (const [path, title] of [['/privacy', 'Privacy'], ['/terms', 'Terms of use'], ['/support', 'Support']] as const) {
+    for (const [path, title] of [['/privacy', 'Privacy Policy'], ['/terms', 'Terms of Use'], ['/support', 'Support']] as const) {
       at(path)
       expect(screen.getByRole('heading', { level: 1, name: title })).toBeTruthy()
       cleanup()
@@ -55,7 +55,13 @@ describe('privacy, terms and support pages', () => {
 
   it('the terms say plainly that nothing is promised and that it can change or stop', () => {
     const text = JSON.stringify(TERMS).toLowerCase()
-    for (const needed of ['hobby', 'as is', 'no warranty', 'shut ledgerly down', 'is financial, tax, investment or legal advice']) expect(text).toContain(needed)
+    for (const needed of ['open-source', 'as is', 'no warranty', 'discontinue it entirely', 'is financial, tax, investment or legal advice', 'mit license']) expect(text).toContain(needed)
+  })
+
+  it('present Ledgerly as an open-source project under the MIT licence, linking to the licence, and never call it a hobby project', () => {
+    for (const document of LEGAL_DOCUMENTS) expect(JSON.stringify(document).toLowerCase(), document.name).toContain('open-source')
+    expect(JSON.stringify(LEGAL_DOCUMENTS).toLowerCase()).not.toContain('hobby')
+    expect(JSON.stringify(TERMS)).toContain('/blob/main/LICENSE')
   })
 
   it('never put a personal email address or phone number on a public page', () => {
