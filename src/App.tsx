@@ -12,7 +12,7 @@ import { AuthScreen } from './features/auth/AuthScreen'
 // The private app (and its database engine) is only downloaded once someone is signed in, so the landing and sign-in pages stay small.
 const AppShell = lazy(() => import('./app/AppShell').then((module) => ({ default: module.AppShell })))
 
-import './App.css'
+import './styles/index.css'
 import './motion.css'
 
 function Splash({ title, children }: { title: string; children: ReactNode }) {

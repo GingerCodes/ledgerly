@@ -1,0 +1,206 @@
+@layer shell {
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; width: 248px; flex-direction: column;
+    padding: 27px 17px 18px; border-right: 1px solid var(--line); background: var(--bg-ffffff);
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px; color: var(--ink); text-decoration: none; }
+  .brand-mark { display: grid; width: 39px; height: 39px; place-items: center; border-radius: 12px; color: var(--tx-ffffff); background: var(--gradient-primary); }
+  .brand strong { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.5px; }
+  .brand small { display: block; margin-top: 1px; font-weight: 700; letter-spacing: 1.15px; }
+  .nav-caption { margin: 47px 11px 12px; font-weight: 700; letter-spacing: 1.25px; }
+  .side-nav { display: grid; gap: 5px; }
+  .nav-item { display: flex; width: 100%; align-items: center; gap: 12px; padding: 11px 12px; border: 0; border-radius: 9px; background: transparent; text-align: left; font-weight: 600; transition: background .16s, color .16s; }
+  .nav-item:hover { color: var(--green-text); background: var(--bg-f5f8f5); }
+  .nav-item.selected { background: var(--bg-ecf4ee); }
+  .nav-chevron { margin-left: auto; opacity: .7; }
+  .sidebar-bottom { margin-top: auto; }
+  .privacy-badge { display: flex; align-items: center; gap: 10px; padding: 13px 10px; border: 1px solid var(--ln-e8eee8); border-radius: 10px; color: var(--green-text); background: var(--bg-f8faf8); }
+  .privacy-badge b,
+  .privacy-badge small { display: block; }
+  .privacy-badge small { margin-top: 3px; }
+  .sidebar-foot { margin: 12px 10px 0; }
+  .main-column { display: flex; width: calc(100% - 248px); min-height: 100vh; flex-direction: column; margin-left: 248px; }
+  .topbar { position: sticky; top: 0; z-index: 10; display: flex; height: 68px; flex: 0 0 68px; align-items: center; justify-content: space-between; padding: 0 42px; border-bottom: 1px solid var(--line); background: var(--topbar-bg); backdrop-filter: blur(12px); }
+  .breadcrumb { display: flex; align-items: center; gap: 9px; }
+  .breadcrumb strong { color: var(--tx-495a50); font-weight: 600; }
+  .topbar-right { display: flex; align-items: center; gap: 21px; }
+  .mobile-brand { display: none; }
+  .page-content { width: min(1120px, 100%); flex: 1; margin: 0 auto; padding: 37px 42px 60px; }
+  .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
+  .page-subtitle { margin: 0; }
+  .top-add { padding: 0 12px; font-size: 9px; }
+  .app-footer { display: flex; justify-content: space-between; gap: 15px; padding: 14px 42px 18px; border-top: 1px solid var(--ln-e9eee9); }
+  .app-footer span:last-child { display: flex; align-items: center; gap: 5px; }
+  @media (min-width: 1500px) {
+    .page-content { padding-right: 55px; padding-left: 55px; }
+    .topbar { padding-right: 55px; padding-left: 55px; }
+  }
+  @media (max-width: 1100px) {
+    .sidebar { width: 215px; }
+    .main-column { width: calc(100% - 215px); margin-left: 215px; }
+    .topbar { padding: 0 26px; }
+    .page-content { padding: 30px 26px 48px; }
+  }
+  @media (max-width: 760px) {
+    .sidebar { position: fixed; inset: auto 0 0; width: auto; height: 64px; flex-direction: row; padding: 4px 7px max(4px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-right: 0; background: var(--nav-bg); }
+    .sidebar > .brand,
+    .nav-caption,
+    .sidebar-bottom { display: none; }
+    .side-nav { display: flex; width: 100%; gap: 1px; }
+    .nav-item { flex-direction: column; justify-content: center; gap: 3px; border-radius: 7px; }
+    .nav-item svg:first-child { width: 17px; height: 17px; }
+    .nav-chevron { display: none; }
+    .main-column { width: 100%; margin-left: 0; }
+    .topbar { height: 58px; flex-basis: 58px; }
+    .mobile-brand { display: flex; align-items: center; gap: 8px; color: var(--tx-344a3c); font-family: Manrope, sans-serif; font-size: 12px; font-weight: 800; }
+    .mobile-brand .brand-mark { width: 29px; height: 29px; border-radius: 9px; }
+    .mobile-brand .brand-mark svg { width: 16px; }
+    .breadcrumb { display: none; }
+    .top-add { padding: 0 9px; }
+    .page-content { padding: 26px 17px 35px; }
+    .page-heading { margin-bottom: 19px; }
+    .app-footer { padding: 12px 17px 15px; }
+  }
+  @media (max-width: 420px) {
+    .topbar { padding: 0 12px; }
+    .topbar-right { gap: 8px; }
+    .top-add { gap: 5px; }
+    .app-footer { padding-right: 12px; padding-left: 12px; }
+    .app-footer span:last-child { max-width: 130px; }
+  }
+  @media (max-width: 760px) {
+    .sidebar { height: 72px; }
+    .side-nav { scrollbar-color: var(--ln-66766b) var(--ln-e8eee9); scrollbar-width: thin; }
+  }
+  .main-column,
+  .page-content { min-width: 0; }
+  .main-column { max-width: 100%; }
+  .page-heading > div { min-width: 0; }
+  @media (max-width: 1100px) {
+    .breadcrumb { white-space: nowrap; }
+    .page-heading > .desktop-only { display: none; }
+    .page-heading { flex-wrap: wrap; align-items: flex-start; }
+  }
+  @media (min-width: 761px) and (max-width: 1100px) {
+    .app-footer { padding-right: 26px; padding-left: 26px; }
+  }
+  /* The hamburger button and the menu panel exist only on phones (the phone rules below switch them on). */
+  .menu-button,
+  .menu-backdrop { display: none; }
+  @media (max-width: 760px) {
+    /* The bottom bar holds the three main sections; Accounts, Fixed deposits and Settings are in the hamburger menu. */
+    .menu-button { display: inline-flex; width: 44px; height: 44px; flex: none; align-items: center; justify-content: center; margin-right: 2px; border: 0; border-radius: 10px; color: var(--tx-344a3c); background: transparent; cursor: pointer; }
+    .menu-button.active { color: var(--tx-ffffff); background: var(--gradient-primary); }
+    .menu-button:focus-visible,
+    .menu-close:focus-visible,
+    .menu-link:focus-visible { outline: 2px solid var(--ln-91b79d); outline-offset: 2px; }
+    .menu-backdrop { position: fixed; inset: 0; z-index: 900; display: block; background: rgba(20, 35, 28, .45); }
+    .mobile-menu { position: absolute; inset: 0 auto 0 0; display: flex; width: min(300px, 86vw); flex-direction: column; gap: 6px; overflow-y: auto; padding: 14px 12px calc(14px + env(safe-area-inset-bottom)); background: var(--bg-ffffff); box-shadow: 8px 0 30px rgba(20, 35, 28, .25); }
+    .mobile-menu-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 10px; color: var(--tx-20332c); font-size: 16px; }
+    .menu-close { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; border-radius: 10px; color: var(--tx-344a3c); background: transparent; cursor: pointer; }
+    .mobile-menu nav { display: grid; gap: 4px; }
+    .menu-link { display: flex; min-height: 48px; align-items: center; gap: 14px; padding: 0 14px; border-radius: 10px; color: var(--tx-293a30); font-size: 16px; font-weight: 600; text-decoration: none; }
+    .menu-link.selected { color: var(--tx-21573e); background: var(--bg-ecf4ee); }
+  }
+  /* The logo artwork is its own tile, so the old green square behind the icon goes away. */
+  .brand-mark { background: none; }
+  .brand-mark .logo { display: block; width: 100%; height: 100%; }
+  /* Sidebar account block (desktop and tablet browsers) */
+  .sidebar-user { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; margin-bottom: 12px; padding: 12px 10px; border: 1px solid var(--ln-e8eee8); border-radius: 10px; }
+  .sidebar-avatar { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; color: var(--tx-ffffff); background: var(--gradient-primary); font-size: 14px; font-weight: 700; }
+  .sidebar-user-text { min-width: 0; }
+  .sidebar-user-text b,
+  .sidebar-user-text small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-user-text b { color: var(--tx-293a30); font-size: 13px; }
+  .sidebar-user-text small { margin-top: 2px; color: var(--tx-526258); font-size: 12px; }
+  .sidebar-signout { grid-column: 1 / -1; min-height: 40px; margin-top: 6px; font-size: 13px; }
+  /* Sign out lives in the sidebar in a browser, and in Settings -> Account in the installed app and on phones. */
+  .signout-panel { display: none; max-width: 560px; margin-bottom: 20px; }
+  .signout-panel h2 { margin-bottom: 8px; font-size: 15px; }
+  .signout-panel > p:not(.eyebrow) { margin-bottom: 14px; color: var(--tx-596a60); font-size: 13px; line-height: 1.6; }
+  @media (display-mode: standalone), (max-width: 760px) {
+    .signout-panel { display: block; }
+    .sidebar-user { display: none; }
+  }
+  /* Navigation items are links now: keep the button look */
+  a.nav-item,
+  a.brand { text-decoration: none; }
+  .add-menu { position: relative; display: flex; }
+  .add-menu .add-main { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .add-menu .add-caret { padding: 0 8px; border-left: 1px solid rgba(255,255,255,.35); border-top-left-radius: 0; border-bottom-left-radius: 0; }
+  .add-popup { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; display: grid; min-width: 180px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-ffffff); box-shadow: 0 10px 28px rgba(30,50,40,.16); }
+  .add-popup button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--tx-293a30); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+  .add-popup button:hover,
+  .add-popup button:focus-visible { background: var(--bg-f1f6f2); }
+  .page-heading .period-row { margin-bottom: 0; flex-wrap: nowrap; }
+  .page-loading { display: grid; min-height: 40vh; align-content: center; justify-items: center; gap: 12px; color: var(--tx-526258); font-size: 14px; }
+}
+
+@layer app {
+  .app-shell { min-height: 100vh; display: flex; }
+  .app-shell { color: var(--tx-293a30); font-size: 16px; line-height: 1.5; }
+  .app-shell .brand strong {
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  }
+  .app-shell .brand small,
+  .app-shell .nav-caption,
+  .app-shell .privacy-badge b,
+  .app-shell .privacy-badge small,
+  .app-shell .sidebar-foot,
+  .app-shell .breadcrumb,
+  .app-shell .local-status,
+  .app-shell .eyebrow,
+  .app-shell .page-subtitle,
+  .app-shell .app-footer {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .app-shell .nav-item {
+    font-size: 14px;
+  }
+  .app-shell .brand small,
+  .app-shell .nav-caption,
+  .app-shell .privacy-badge b,
+  .app-shell .privacy-badge small,
+  .app-shell .sidebar-foot,
+  .app-shell .breadcrumb,
+  .app-shell .local-status,
+  .app-shell .eyebrow,
+  .app-shell .page-subtitle,
+  .app-shell .app-footer {
+    color: var(--tx-526258);
+  }
+  .app-shell .nav-item { min-height: 44px; color: var(--tx-293a30); }
+  .app-shell .nav-item.selected { color: var(--tx-174432); }
+  .app-shell .top-add { min-height: 44px; }
+  @media (max-width: 760px) {
+    .app-shell .main-column { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+    .app-shell .nav-item { flex: 0 0 88px; min-height: 60px; padding: 5px 3px; font-size: 12px; }
+    .app-shell .nav-item span { line-height: 1.15; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+    .app-shell .top-add { min-height: 44px; font-size: 14px; }
+    .app-shell .page-subtitle { font-size: 14px; }
+    .app-shell .app-footer { font-size: 12px; }
+  }
+  @media (max-width: 760px) {
+    .app-shell .topbar-right { gap: 7px; }
+  }
+  @media (max-width: 760px) {
+    .app-shell .page-heading { flex-direction: column; align-items: stretch; gap: 14px; }
+    .app-shell .page-subtitle { max-width: none; }
+    .app-shell .page-heading > .button { align-self: flex-start; }
+    .app-shell .page-heading > .desktop-only { display: none; }
+    .app-shell .topbar { padding: 0 12px; gap: 8px; }
+    .app-shell .mobile-brand { min-width: 0; overflow: hidden; white-space: nowrap; }
+    .app-shell .app-footer { flex-direction: column; gap: 4px; }
+    .app-shell .app-footer span:last-child { max-width: none; }
+  }
+  @media (max-width: 420px) {
+    .app-shell .page-content { padding-right: 12px; padding-left: 12px; }
+  }
+  @media (max-width: 760px) {
+    .app-shell .side-nav { justify-content: space-around; overflow-x: visible; }
+    .app-shell .nav-item { flex: 1 1 0; min-width: 0; }
+    .app-shell .nav-item.nav-secondary { display: none; }
+    .app-shell .mobile-brand { margin-right: auto; }
+  }
+}

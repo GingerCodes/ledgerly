@@ -1,0 +1,150 @@
+@layer features {
+  .account-card,
+  .deposit-card { border: 1px solid var(--ln-e9eee9); border-radius: 11px; background: var(--paper); box-shadow: var(--shadow); }
+  .account-type-icon { display: inline-grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 10px; background: var(--bg-edf5ef); }
+  .account-type-icon.savings { background: var(--bg-eff3f8); }
+  .progress-track { height: 5px; overflow: hidden; border-radius: 5px; background: var(--bg-f0f3f0); }
+  .progress-track span { display: block; height: 100%; min-width: 2px; border-radius: inherit; }
+  .snapshot-form label { display: grid; align-content: start; gap: 6px; color: var(--tx-596a60); font-weight: 600; }
+  .snapshot-form input,
+  .snapshot-form select { width: 100%; padding: 8px 10px; border: 1px solid var(--ln-e2e9e3); border-radius: 6px; outline: 0; background: var(--bg-ffffff); font-weight: 400; }
+  .snapshot-form input:focus,
+  .snapshot-form select:focus { border-color: var(--ln-91b79d); box-shadow: 0 0 0 3px rgba(88, 147, 104, .1); }
+  .account-card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-bottom: 16px; }
+  .account-card { min-width: 0; padding: 16px; }
+  .account-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .account-card .eyebrow { margin-bottom: 5px; }
+  .account-card h2 { overflow: hidden; margin-bottom: 5px; text-overflow: ellipsis; white-space: nowrap; }
+  .account-number { margin: 0 0 16px; }
+  .account-balance { display: block; margin: 12px 0 3px; color: var(--tx-2e4739); font-size: 19px; letter-spacing: -.5px; }
+  .snapshot-panel { margin-top: 0; }
+  .snapshot-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 10px; }
+  .snapshot-notes { grid-column: 1 / -1; }
+  .snapshot-list { margin-top: 14px; border-top: 1px solid var(--ln-edf1ed); }
+  .snapshot-row { display: grid; grid-template-columns: 1.3fr auto auto minmax(100px, auto); align-items: center; gap: 13px; padding: 10px 0; border-bottom: 1px solid var(--ln-f1f3f1); }
+  .snapshot-row b,
+  .snapshot-row small { display: block; }
+  .snapshot-row b { color: var(--tx-53645a); }
+  .snapshot-row small { margin-top: 3px; }
+  .snapshot-row span:not(:first-child) { text-align: right; }
+  .snapshot-row span strong { display: block; margin-top: 3px; color: var(--tx-40564a); white-space: nowrap; }
+  .snapshot-difference { text-align: right; }
+  .snapshot-note { grid-column: 1 / -1; margin-top: -6px; text-align: left; }
+  .deposit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .deposit-card { padding: 18px; }
+  .deposit-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .deposit-card .eyebrow { overflow: hidden; margin-bottom: 5px; text-overflow: ellipsis; white-space: nowrap; }
+  .deposit-card h2 { margin: 0 0 13px; font-size: 20px; }
+  .status-pill { display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 9px; font-weight: 700; white-space: nowrap; }
+  .status-active { background: var(--bg-edf6ef); }
+  .status-matured { background: var(--bg-fbf4e7); }
+  .status-closed { background: var(--bg-f1f3f1); }
+  .deposit-details { display: flex; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid var(--ln-edf1ed); border-bottom: 1px solid var(--ln-edf1ed); }
+  .deposit-details b { margin-left: 4px; color: var(--tx-53645a); font-weight: 600; }
+  .deposit-estimate { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding-top: 12px; }
+  .deposit-estimate small { max-width: 150px; }
+  .deposit-estimate strong { color: var(--tx-557860); font-family: Manrope, sans-serif; font-size: 15px; white-space: nowrap; }
+  .deposit-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--ln-f0f2f0); }
+  @media (max-width: 1100px) {
+    .account-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .snapshot-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .account-card-grid { gap: 9px; }
+    .account-card { padding: 12px; }
+    .account-balance { font-size: 16px; }
+    .snapshot-form > .button { grid-column: 1 / -1; }
+    .snapshot-row { gap: 8px 10px; }
+    .snapshot-row span:not(:first-child) { text-align: right; }
+    .snapshot-row span:first-child { grid-column: 1 / -1; }
+    .snapshot-note { grid-column: 1 / -1; text-align: left; }
+    .deposit-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 420px) {
+    .account-card-grid { grid-template-columns: 1fr; }
+  }
+  .account-card,
+  .deposit-card { min-width: 0; }
+  .snapshot-form > * { min-width: 0; }
+  .snapshot-form input,
+  .snapshot-form select { max-width: 100%; min-width: 0; }
+  .snapshot-form input:not([type=date]),
+  .snapshot-form select { -webkit-appearance: none; appearance: none; }
+  .snapshot-form select { -webkit-appearance: none; appearance: none; }
+  .snapshot-form select { padding-right: 28px; background: var(--bg-ffffff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23526258' stroke-width='1.6'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center; }
+  .deposit-details { flex-wrap: wrap; }
+  .deposit-actions { flex-wrap: wrap; }
+  @media (max-width: 1100px) {
+    .snapshot-row { grid-template-columns: 1.3fr auto auto; }
+    .snapshot-row .snapshot-difference { grid-column: 1 / -1; text-align: left; }
+  }
+  @media (min-width: 761px) and (max-width: 1100px) {
+    .deposit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .account-section { margin-bottom: 22px; }
+}
+
+@layer app {
+  .app-shell .account-balance {
+    font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  }
+  .app-shell .snapshot-form label,
+  .app-shell .snapshot-form input,
+  .app-shell .snapshot-form select,
+  .app-shell .account-card .eyebrow,
+  .app-shell .account-card h2,
+  .app-shell .account-number,
+  .app-shell .account-card small,
+  .app-shell .snapshot-row b,
+  .app-shell .snapshot-row small,
+  .app-shell .snapshot-row span strong,
+  .app-shell .snapshot-difference,
+  .app-shell .status-pill,
+  .app-shell .deposit-details,
+  .app-shell .deposit-estimate small {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .app-shell .snapshot-form label,
+  .app-shell .snapshot-form input,
+  .app-shell .snapshot-form select,
+  .app-shell .account-card h2 {
+    font-size: 14px;
+  }
+  .app-shell .account-number,
+  .app-shell .account-card small,
+  .app-shell .snapshot-row small,
+  .app-shell .deposit-details,
+  .app-shell .deposit-estimate small {
+    color: var(--tx-526258);
+  }
+  .app-shell .account-type-icon { color: var(--tx-315f44); }
+  .app-shell .account-type-icon.savings { color: var(--tx-4f6680); }
+  .app-shell .snapshot-form input,
+  .app-shell .snapshot-form select {
+    min-height: 44px;
+    border-color: var(--ln-66766b);
+    color: var(--tx-293a30);
+  }
+  .app-shell .status-active,
+  .app-shell .snapshot-difference.matched { color: var(--tx-3b6b4c); }
+  .app-shell .status-matured { color: var(--tx-73561d); }
+  .app-shell .status-closed { color: var(--tx-526258); }
+  .app-shell .snapshot-difference { color: var(--tx-91483c); }
+  .app-shell .progress-track span { background: var(--bg-315f44); }
+  .app-shell .inactive-category { opacity: 1; }
+  .app-shell .inactive-category .category-name { color: var(--tx-526258); }
+  @media (max-width: 760px) {
+    .app-shell .snapshot-form input,
+    .app-shell .snapshot-form select { font-size: 16px; }
+    .app-shell .snapshot-form { grid-template-columns: 1fr; }
+    .app-shell .snapshot-row { grid-template-columns: 1fr 1fr; }
+    .app-shell .deposit-estimate { flex-wrap: wrap; }
+    .app-shell .deposit-estimate small { max-width: none; }
+    .app-shell .account-card-grid { grid-template-columns: 1fr; }
+  }
+  .app-shell .snapshot-form input[type=date] {
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box; line-height: normal;
+  }
+  .app-shell .snapshot-form input[type=date]::-webkit-date-and-time-value { min-height: 1.5em; margin: 0; text-align: left; }
+}
