@@ -39,13 +39,19 @@ describe('single month', () => {
   it('builds the quick report ranges for a financial year and for a calendar year', () => {
     const ranges = (mode: 'financial' | 'calendar', today: Date) => Object.fromEntries(rangePresets(mode, today).map((preset) => [preset.id, `${preset.startDate}..${preset.endDate}`]))
     expect(ranges('financial', new Date(2026, 10, 29))).toEqual({
+      'this-week': '2026-11-23..2026-11-29', 'last-week': '2026-11-16..2026-11-22',
       'this-month': '2026-11-01..2026-11-29', 'last-month': '2026-10-01..2026-10-31', 'last-3-months': '2026-08-01..2026-10-31',
-      ytd: '2026-04-01..2026-11-29', 'this-year': '2026-04-01..2027-03-31', 'last-year': '2025-04-01..2026-03-31',
+      ytd: '2026-04-01..2026-11-29', 'last-year': '2025-04-01..2026-03-31',
     })
-    expect(ranges('calendar', new Date(2026, 10, 29))).toMatchObject({ ytd: '2026-01-01..2026-11-29', 'this-year': '2026-01-01..2026-12-31', 'last-year': '2025-01-01..2025-12-31' })
+    expect(ranges('calendar', new Date(2026, 10, 29))).toMatchObject({ ytd: '2026-01-01..2026-11-29', 'last-year': '2025-01-01..2025-12-31' })
     // January belongs to the financial year that started the previous April, and "last 3 months" crosses the year end
     expect(ranges('financial', new Date(2027, 0, 15))).toMatchObject({ ytd: '2026-04-01..2027-01-15', 'last-3-months': '2026-10-01..2026-12-31', 'last-month': '2026-12-01..2026-12-31' })
-    expect(rangePresets('financial').find((preset) => preset.id === 'this-year')?.label).toBe('This FY')
+    // Weeks run Monday to Sunday: on a Monday "this week" is just today, and "last week" is the full week before
+    expect(ranges('calendar', new Date(2026, 10, 30))).toMatchObject({ 'this-week': '2026-11-30..2026-11-30', 'last-week': '2026-11-23..2026-11-29' })
+    // and a week can start in the previous month or year
+    expect(ranges('calendar', new Date(2027, 0, 2))).toMatchObject({ 'this-week': '2026-12-28..2027-01-02', 'last-week': '2026-12-21..2026-12-27' })
+    expect(rangePresets('financial').some((preset) => preset.id === 'this-year')).toBe(false)
+    expect(rangePresets('financial').find((preset) => preset.id === 'last-year')?.label).toBe('Last FY')
     expect(rangePresets('calendar').find((preset) => preset.id === 'last-year')?.label).toBe('Last year')
   })
 })
