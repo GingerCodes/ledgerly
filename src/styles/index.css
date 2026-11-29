@@ -1,0 +1,9 @@
+/* The app's styles, in cascade order: shared pieces first, then each area. */
+@import './base.css';
+@import './shell.css';
+@import './overview.css';
+@import './transactions.css';
+@import './reports.css';
+@import './accounts.css';
+@import './settings.css';
+@import './auth.css';
