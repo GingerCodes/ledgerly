@@ -130,7 +130,7 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
           <Routes>
             <Route path="/overview" element={<OverviewPage onNavigate={(section: Section) => navigate(`/${section}`)} onEditTransaction={(transaction) => showForm(transaction)} />} />
             <Route path="/transactions" element={<TransactionsPage period={period} onYearChange={setYear} onOpenForm={showForm} />} />
-            <Route path="/reports" element={<ReportsPage report={report} onEditTransaction={(item) => { navigate('/transactions'); showForm(item, '/transactions') }} />} />
+            <Route path="/reports" element={<ReportsPage report={report} mode={mode} onEditTransaction={(item) => { navigate('/transactions'); showForm(item, '/transactions') }} />} />
             <Route path="/accounts" element={<AccountsPage key={locationKey} startWith={startWith} />} />
             <Route path="/deposits" element={<Navigate to="/accounts" replace />} />
             <Route path="/settings" element={<Navigate to="/settings/categories" replace />} />

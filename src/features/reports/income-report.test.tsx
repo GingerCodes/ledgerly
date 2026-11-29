@@ -21,7 +21,7 @@ const row = (id: string, type: string, description: string, amount: number) => (
 })
 
 function Harness() {
-  return <ReportsPage report={useExpenseReport('calendar')} onEditTransaction={() => undefined} />
+  return <ReportsPage report={useExpenseReport('calendar')} mode="calendar" onEditTransaction={() => undefined} />
 }
 
 describe('income report', () => {

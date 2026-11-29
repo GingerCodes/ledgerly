@@ -4,6 +4,8 @@ import { useFinance } from '../../app/finance-context'
 import { ComboBox } from '../../components/ComboBox'
 import { EmptyState } from '../../components/EmptyState'
 import type { ReportType } from '../../domain/reports'
+import { DateRangePicker } from '../../components/DateRangePicker'
+import { rangePresets, type PeriodMode } from '../../lib/period'
 import { SegmentedControl, type SegmentedOption } from '../../components/SegmentedControl'
 import { ALL_ACCOUNTS, ALL_CATEGORIES, UNCATEGORIZED, type ExpenseReport } from './useExpenseReport'
 import { ReportResults } from './ReportResults'
@@ -13,13 +15,15 @@ const REPORT_TYPES: Array<SegmentedOption<ReportType>> = [
   { value: 'income', label: 'Income' },
 ]
 
-export function ReportsPage({ report, onEditTransaction }: {
+export function ReportsPage({ report, mode, onEditTransaction }: {
   report: ExpenseReport
+  /** The user's year view, which decides what "this year" means. */
+  mode: PeriodMode
   onEditTransaction: (transaction: Transaction) => void
 }) {
   const { accounts, categories } = useFinance()
   const {
-    reportStartDate, setReportStartDate, reportEndDate, setReportEndDate,
+    reportStartDate, reportEndDate, setReportRange,
     reportType, setReportType, reportAccountId, setReportAccountId, reportCategoryId, setReportCategoryId, includeReportSubcategories, setIncludeReportSubcategories,
     reportFilters, reportError, generateExpenseReport,
   } = report
@@ -39,8 +43,7 @@ export function ReportsPage({ report, onEditTransaction }: {
                     <div className="report-type">
                       <SegmentedControl options={REPORT_TYPES} value={reportType} onChange={setReportType} label="Report on" />
                     </div>
-                    <label>From date<input required type="date" value={reportStartDate} onChange={(event) => setReportStartDate(event.target.value)} /></label>
-                    <label>To date<input required type="date" value={reportEndDate} onChange={(event) => setReportEndDate(event.target.value)} /></label>
+                    <div className="report-range"><DateRangePicker label="Period" startDate={reportStartDate} endDate={reportEndDate} presets={rangePresets(mode)} onChange={setReportRange} /></div>
                     <label>Account
                       <select value={reportAccountId} onChange={(event) => setReportAccountId(event.target.value)}>
                         <option value={ALL_ACCOUNTS}>All accounts</option>

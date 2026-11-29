@@ -62,3 +62,27 @@ export function periodMonths(period: Pick<Period, 'startDate' | 'endDate'>): str
   for (let month = period.startDate.slice(0, 7); month <= period.endDate.slice(0, 7); month = shiftMonth(month, 1)) months.push(month)
   return months
 }
+
+export interface RangePreset { id: string; label: string; startDate: string; endDate: string }
+
+const isoOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+
+/**
+ * Ready-made report ranges. "Year" means the user's year view: the Indian financial year (April to March) or the calendar year.
+ * "Last 3 months" is the three most recent complete months, like "Last month" is the most recent complete one.
+ */
+export function rangePresets(mode: PeriodMode, today = new Date()): RangePreset[] {
+  const todayIso = isoOf(today)
+  const thisMonth = todayIso.slice(0, 7)
+  const thisYear = makePeriod(mode, currentPeriodYear(mode, today))
+  const lastYear = makePeriod(mode, thisYear.year - 1)
+  const year = mode === 'financial' ? 'FY' : 'year'
+  return [
+    { id: 'this-month', label: 'This month', startDate: monthPeriod(thisMonth).startDate, endDate: todayIso },
+    { id: 'last-month', label: 'Last month', startDate: monthPeriod(shiftMonth(thisMonth, -1)).startDate, endDate: monthPeriod(shiftMonth(thisMonth, -1)).endDate },
+    { id: 'last-3-months', label: 'Last 3 months', startDate: monthPeriod(shiftMonth(thisMonth, -3)).startDate, endDate: monthPeriod(shiftMonth(thisMonth, -1)).endDate },
+    { id: 'ytd', label: 'Year to date', startDate: thisYear.startDate, endDate: todayIso },
+    { id: 'this-year', label: `This ${year}`, startDate: thisYear.startDate, endDate: thisYear.endDate },
+    { id: 'last-year', label: `Last ${year}`, startDate: lastYear.startDate, endDate: lastYear.endDate },
+  ]
+}

@@ -96,6 +96,7 @@ export function useExpenseReport(mode: PeriodMode) {
 
   return {
     reportStartDate, setReportStartDate, reportEndDate, setReportEndDate,
+    setReportRange: (start: string, end: string) => { setReportStartDate(start); setReportEndDate(end) },
     reportType, setReportType, reportAccountId, setReportAccountId, reportCategoryId, setReportCategoryId, includeReportSubcategories, setIncludeReportSubcategories,
     reportFilters, reportError, reportTransactions, reportSummary, insights,
     generateExpenseReport, exportExpenseReport,

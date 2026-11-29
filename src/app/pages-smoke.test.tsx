@@ -34,7 +34,7 @@ const snapshot = {
 }
 
 function ReportsHarness() {
-  return <ReportsPage report={useExpenseReport('financial')} onEditTransaction={() => undefined} />
+  return <ReportsPage report={useExpenseReport('financial')} mode="financial" onEditTransaction={() => undefined} />
 }
 
 /** Server-renders each page against a real in-memory database to catch wiring mistakes after refactors. */
