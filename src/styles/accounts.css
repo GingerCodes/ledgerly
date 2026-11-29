@@ -138,8 +138,8 @@
   .app-shell .deposit-estimate small { max-width: none; }
   .app-shell .account-card-grid { grid-template-columns: 1fr; }
 }
-.snapshot-form input[type=date] {
+.app-shell .snapshot-form input[type=date] {
   -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box; line-height: normal;
 }
-.snapshot-form input[type=date]::-webkit-date-and-time-value { min-height: 1.5em; margin: 0; text-align: left; }
+.app-shell .snapshot-form input[type=date]::-webkit-date-and-time-value { min-height: 1.5em; margin: 0; text-align: left; }
 .account-section { margin-bottom: 22px; }

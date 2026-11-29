@@ -190,10 +190,10 @@ body { overflow-x: hidden; }
 /* Primary action first in the DOM (so Enter submits it) but shown last; the mobile column-reverse rule still wins. */
 .form-actions-reverse { flex-direction: row-reverse; flex-wrap: wrap; gap: 8px; }
 /* Native date inputs (especially iOS Safari) ignore width and height unless the native look is removed. */
-.form-grid input[type=date] {
+.app-shell .form-grid input[type=date] {
   -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box; line-height: normal;
 }
-.form-grid input[type=date]::-webkit-date-and-time-value { min-height: 1.5em; margin: 0; text-align: left; }
+.app-shell .form-grid input[type=date]::-webkit-date-and-time-value { min-height: 1.5em; margin: 0; text-align: left; }
 /* The browser's own suggestion arrow duplicates the suggestion list and looks like a stray glyph. */
 input[list]::-webkit-calendar-picker-indicator { display: none !important; }
 @media (max-width: 760px) {
@@ -205,7 +205,7 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
 .period-range { color: var(--tx-526258); font-size: 13px; }
 .period-row { justify-content: flex-end; }
 .section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; }
-.section-head h2 { margin: 0; color: var(--tx-20332c); font-family: Manrope, sans-serif; font-size: 19px; letter-spacing: -.3px; }
+.app-shell .section-head h2 { margin: 0; color: var(--tx-20332c); font-family: Manrope, sans-serif; font-size: 19px; letter-spacing: -.3px; }
 .section-head p { margin: 2px 0 0; color: var(--tx-526258); font-size: 13px; }
 .button-primary:disabled { box-shadow: none; }
 /* Add / edit transaction: amount first, one-tap chips, shown as a bottom sheet on phones. */

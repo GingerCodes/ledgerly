@@ -79,9 +79,9 @@
 .sparkline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sparkline-area { fill: url(#spark-fade); }
 .sparkline-line { fill: none; stroke: var(--spark-line); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.metric-card > .delta { display: block; color: var(--tx-526258); font-size: 12px; white-space: normal; }
-.metric-card > .delta.good { color: var(--positive); font-weight: 600; }
-.metric-card > .delta.bad { color: var(--tx-91483c); font-weight: 600; }
+.app-shell .metric-card > .delta { display: block; color: var(--tx-526258); font-size: 12px; white-space: normal; }
+.app-shell .metric-card > .delta.good { color: var(--positive); font-weight: 600; }
+.app-shell .metric-card > .delta.bad { color: var(--tx-91483c); font-weight: 600; }
 .spending-body { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
 .spending-body .report-donut { margin: 0 auto; flex: none; }
 .spending-body .report-category-list { flex: 1 1 220px; min-width: 0; }
