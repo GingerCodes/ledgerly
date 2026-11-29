@@ -2,7 +2,7 @@
 
 Updated: 2026-11-28
 
-Read this file first when continuing Ledgerly work in a new assistant session. It summarizes the current product, implementation, Supabase setup, deployment, and working conventions. It contains no credentials.
+Detailed per-feature implementation notes. For a new assistant session start with `CLAUDE.md` (rules and workflow), then `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/DECISIONS.md`; come here to look up how a specific feature is built (search it; it is long). It contains no credentials.
 
 ## Product and data rules
 
