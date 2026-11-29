@@ -15,6 +15,7 @@ import {
   type ImportedTransaction,
   type Transaction,
   type TransactionInput,
+  type TransactionType,
   type YearSummary,
 } from '../domain/models'
 
@@ -650,9 +651,15 @@ export class FinanceDatabase {
   }
 
   /** Transactions dated from `startDate` to `endDate` inclusive (ISO dates), newest first. */
-  getTransactions(startDate: string, endDate: string, search = ''): Transaction[] {
+  /** Transactions in an inclusive date range, optionally of one `type` and matching a text search. */
+  getTransactions(startDate: string, endDate: string, search = '', type: TransactionType | null = null): Transaction[] {
     const normalizedSearch = search.trim()
     const params: SqlValue[] = [startDate, endDate]
+    let typeClause = ''
+    if (type !== null) {
+      typeClause = ' AND type = ?'
+      params.push(type)
+    }
     let searchClause = ''
     if (normalizedSearch) {
       searchClause = ' AND (description LIKE ? OR notes LIKE ?)'
@@ -661,7 +668,7 @@ export class FinanceDatabase {
     }
     return this.rows(
       `SELECT * FROM transactions
-       WHERE date BETWEEN ? AND ?${searchClause}
+       WHERE date BETWEEN ? AND ?${typeClause}${searchClause}
        ORDER BY date DESC, created_at DESC
        `,
       params,
@@ -681,12 +688,15 @@ export class FinanceDatabase {
     endDate: string,
     categoryIds: string[] | null,
     accountId: string | null = null,
+    /** Reports cover spending or earnings, one at a time; transfers are never part of a report. */
+    type: 'expense' | 'income' = 'expense',
   ): Transaction[] {
+    if (type !== 'expense' && type !== 'income') throw new Error('Reports cover expenses or income.')
     if (!isIsoDate(startDate) || !isIsoDate(endDate) || startDate > endDate) {
       throw new Error('Choose a valid report period with the start date on or before the end date.')
     }
 
-    const params: SqlValue[] = [startDate, endDate]
+    const params: SqlValue[] = [type, startDate, endDate]
     let categoryClause = ''
     if (categoryIds !== null) {
       if (categoryIds.length === 0) {
@@ -705,7 +715,7 @@ export class FinanceDatabase {
 
     return this.rows(
       `SELECT * FROM transactions
-       WHERE type = 'expense' AND date BETWEEN ? AND ?${categoryClause}${accountClause}
+       WHERE type = ? AND date BETWEEN ? AND ?${categoryClause}${accountClause}
        ORDER BY date DESC, created_at DESC`,
       params,
     ).map(readTransaction)

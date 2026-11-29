@@ -42,4 +42,21 @@ describe('period queries', () => {
     expect(ids('CASH')).toEqual(['cash'])
     await database.close()
   })
+
+  it('filters transactions by type, and the report can cover income instead of expenses', async () => {
+    const transfer = { ...tx('move', '2026-05-03', 'expense', 300), type: 'transfer', account_id: null, from_account_id: 'SB1', to_account_id: 'CASH' }
+    const database = await FinanceDatabase.open(fakeSupabase({
+      transactions: [tx('spend', '2026-05-01', 'expense', 100), { ...tx('pay', '2026-05-02', 'income', 9000), account_id: 'SB1' }, transfer],
+    }), 'type-filter-user')
+    const ids = (type: 'expense' | 'income' | 'transfer' | null) => database.getTransactions('2026-04-01', '2027-03-31', '', type).map((item) => item.id)
+    expect(ids(null).sort()).toEqual(['move', 'pay', 'spend'])
+    expect(ids('income')).toEqual(['pay'])
+    expect(ids('transfer')).toEqual(['move'])
+    expect(database.getTransactions('2026-04-01', '2027-03-31', 'tx spend', 'income')).toEqual([])
+    expect(database.getExpenseReportTransactions('2026-04-01', '2027-03-31', null, null, 'income').map((item) => item.id)).toEqual(['pay'])
+    expect(database.getExpenseReportTransactions('2026-04-01', '2027-03-31', null, 'SB1', 'income').map((item) => item.id)).toEqual(['pay'])
+    expect(database.getExpenseReportTransactions('2026-04-01', '2027-03-31', null).map((item) => item.id)).toEqual(['spend'])
+    expect(() => database.getExpenseReportTransactions('2026-04-01', '2027-03-31', null, null, 'transfer' as never)).toThrow()
+    await database.close()
+  })
 })

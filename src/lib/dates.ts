@@ -23,3 +23,10 @@ export function shiftIsoDate(iso: string, days: number): string {
   const moved = new Date(year, month - 1, day + days)
   return `${moved.getFullYear()}-${String(moved.getMonth() + 1).padStart(2, '0')}-${String(moved.getDate()).padStart(2, '0')}`
 }
+
+const SHORT_DATE_FORMATTER = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+/** "1 Apr 2026" from an ISO date. */
+export function formatShortDate(iso: string): string {
+  return SHORT_DATE_FORMATTER.format(new Date(`${iso}T00:00:00.000Z`))
+}

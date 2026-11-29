@@ -988,3 +988,24 @@ button.auth-switch, a.auth-switch { display: inline-flex; align-items: center; j
   .txn-head, .txn-body, .txn-footer { padding-right: 16px; padding-left: 16px; }
   .txn-pair { grid-template-columns: 1fr; }
 }
+
+.type-filter { padding: 12px 19px; border-bottom: 1px solid var(--ln-edf1ed); }
+.type-filter .segmented { max-width: 460px; }
+@media (max-width: 760px) { .type-filter { padding: 12px 14px; } .app-shell .type-filter .segmented button { min-height: 40px; font-size: 13px; } }
+
+.report-type { grid-column: 1 / -1; }
+.report-type .segmented { max-width: 340px; }
+
+/* One period field with quick choices. */
+.report-range { grid-column: span 2; }
+.range-picker { position: relative; display: grid; gap: 7px; color: var(--tx-526258); font-size: 13px; font-weight: 600; }
+.range-trigger { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 10px; padding: 6px 12px; border: 1px solid var(--ln-6b7a70); border-radius: 7px; color: var(--tx-293a30); background: var(--bg-ffffff); font: inherit; text-align: left; cursor: pointer; }
+.range-trigger:focus-visible { outline: 2px solid var(--ln-91b79d); outline-offset: 2px; }
+.range-value { display: flex; min-width: 0; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-weight: 600; }
+.range-value small { color: var(--tx-526258); font-size: 12px; font-weight: 500; }
+.range-popover { position: absolute; z-index: 25; top: calc(100% + 6px); left: 0; display: grid; width: min(460px, 100%); min-width: min(100%, 320px); gap: 14px; padding: 14px; border: 1px solid var(--ln-66766b); border-radius: 12px; background: var(--bg-ffffff); box-shadow: 0 16px 40px rgba(32, 51, 44, .22); }
+.range-popover .chip { min-height: 38px; padding: 0 13px; font-size: 13px; }
+.range-custom { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.range-custom label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; }
+.range-custom input { width: 100%; min-height: 42px; padding: 6px 8px; border: 1px solid var(--ln-6b7a70); border-radius: 7px; color: var(--tx-293a30); background: var(--bg-ffffff); font: inherit; font-weight: 400; }
+@media (max-width: 760px) { .report-range { grid-column: 1 / -1; } .range-popover { width: 100%; } }

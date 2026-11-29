@@ -1,5 +1,8 @@
 import { categoryPath, type Category, type Transaction } from './models'
 
+/** What a report adds up. */
+export type ReportType = 'expense' | 'income'
+
 export interface ExpenseReportSummary {
   totalPaise: number
   transactionCount: number
@@ -19,6 +22,7 @@ export interface ExpenseReportSummary {
 export function summarizeExpenseReport(
   transactions: Transaction[],
   categories: Category[],
+  type: ReportType = 'expense',
 ): ExpenseReportSummary {
   const categoriesById = new Map<string | null, ExpenseReportSummary['categoryBreakdown'][number]>()
   const monthsById = new Map<string, ExpenseReportSummary['monthlyBreakdown'][number]>()
@@ -26,7 +30,7 @@ export function summarizeExpenseReport(
   let transactionCount = 0
 
   for (const transaction of transactions) {
-    if (transaction.type !== 'expense') continue
+    if (transaction.type !== type) continue
     totalPaise += transaction.amountPaise
     transactionCount += 1
     if (!Number.isSafeInteger(totalPaise)) {
@@ -66,17 +70,17 @@ export interface ReportInsights {
   days: number
   dailyAveragePaise: number
   largest: Transaction | null
-  /** Expense totals indexed by weekday, 0 = Sunday. */
+  /** Totals (of the report's type) indexed by weekday, 0 = Sunday. */
   weekdayTotalsPaise: number[]
 }
 
-export function reportInsights(transactions: Transaction[], startDate: string, endDate: string): ReportInsights {
+export function reportInsights(transactions: Transaction[], startDate: string, endDate: string, type: ReportType = 'expense'): ReportInsights {
   const days = Math.max(1, Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86_400_000) + 1)
   const weekdayTotalsPaise = Array<number>(7).fill(0)
   let totalPaise = 0
   let largest: Transaction | null = null
   for (const transaction of transactions) {
-    if (transaction.type !== 'expense') continue
+    if (transaction.type !== type) continue
     totalPaise += transaction.amountPaise
     weekdayTotalsPaise[new Date(`${transaction.date}T00:00:00Z`).getUTCDay()] += transaction.amountPaise
     if (!largest || transaction.amountPaise > largest.amountPaise) largest = transaction
