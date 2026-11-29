@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { categoryDescendantIds, isIsoDate } from '../../domain/models'
-import { reportInsights, summarizeExpenseReport } from '../../domain/reports'
+import { reportInsights, summarizeExpenseReport, type ReportType } from '../../domain/reports'
 import { exportTransactionsCsv } from '../../data/transactions-csv'
 import { CURRENT_DATE } from '../../lib/dates'
 import { currentPeriodYear, makePeriod, type PeriodMode } from '../../lib/period'
@@ -14,6 +14,8 @@ export type ExpenseReportFilters = {
   includeSubcategories: boolean
   /** Null means every account. */
   accountId: string | null
+  /** Whether the report adds up spending or income. */
+  type: ReportType
 }
 export const ALL_CATEGORIES = 'all'
 export const UNCATEGORIZED = 'uncategorized'
@@ -28,6 +30,7 @@ export function useExpenseReport(mode: PeriodMode) {
   const [reportCategoryId, setReportCategoryId] = useState(ALL_CATEGORIES)
   const [includeReportSubcategories, setIncludeReportSubcategories] = useState(true)
   const [reportAccountId, setReportAccountId] = useState(ALL_ACCOUNTS)
+  const [reportType, setReportType] = useState<ReportType>('expense')
   const [reportFilters, setReportFilters] = useState<ExpenseReportFilters | null>(null)
 
   // Switching between financial and calendar year restarts the report from the new period's start.
@@ -52,10 +55,11 @@ export function useExpenseReport(mode: PeriodMode) {
             ? categoryDescendantIds(reportFilters.categoryId, database.getCategories())
             : [reportFilters.categoryId],
       reportFilters.accountId,
+      reportFilters.type,
     )
     : [], [reportFilters])
-  const reportSummary = summarizeExpenseReport(reportTransactions, categories)
-  const insights = reportFilters ? reportInsights(reportTransactions, reportFilters.startDate, reportFilters.endDate) : null
+  const reportSummary = summarizeExpenseReport(reportTransactions, categories, reportFilters?.type)
+  const insights = reportFilters ? reportInsights(reportTransactions, reportFilters.startDate, reportFilters.endDate, reportFilters.type) : null
 
   function generateExpenseReport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -72,6 +76,7 @@ export function useExpenseReport(mode: PeriodMode) {
       categoryId: reportCategoryId === ALL_CATEGORIES ? null : reportCategoryId,
       includeSubcategories: includeReportSubcategories,
       accountId: reportAccountId === ALL_ACCOUNTS ? null : reportAccountId,
+      type: reportType,
     })
   }
 
@@ -80,10 +85,10 @@ export function useExpenseReport(mode: PeriodMode) {
     try {
       const csv = exportTransactionsCsv(reportTransactions)
       downloadFile(
-        `expense-report-${reportFilters.startDate}-to-${reportFilters.endDate}.csv`,
+        `${reportFilters.type}-report-${reportFilters.startDate}-to-${reportFilters.endDate}.csv`,
         new Blob([csv], { type: 'text/csv;charset=utf-8' }),
       )
-      showSuccess('Filtered expense report exported without account numbers.')
+      showSuccess(`Filtered ${reportFilters.type} report exported without account numbers.`)
     } catch (error) {
       showError(error)
     }
@@ -91,7 +96,7 @@ export function useExpenseReport(mode: PeriodMode) {
 
   return {
     reportStartDate, setReportStartDate, reportEndDate, setReportEndDate,
-    reportAccountId, setReportAccountId, reportCategoryId, setReportCategoryId, includeReportSubcategories, setIncludeReportSubcategories,
+    reportType, setReportType, reportAccountId, setReportAccountId, reportCategoryId, setReportCategoryId, includeReportSubcategories, setIncludeReportSubcategories,
     reportFilters, reportError, reportTransactions, reportSummary, insights,
     generateExpenseReport, exportExpenseReport,
   }

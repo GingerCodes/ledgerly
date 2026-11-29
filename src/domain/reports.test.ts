@@ -45,4 +45,14 @@ describe('report insights', () => {
     expect(insights.largest?.id).toBe('b')
     expect(insights.weekdayTotalsPaise).toEqual([0, 1000, 3000, 0, 0, 0, 0])
   })
+
+  it('can add up income instead of expenses', () => {
+    const base = { accountId: 'SB1', fromAccountId: null, toAccountId: null, notes: '', createdAt: '', updatedAt: '' }
+    const transactions: Transaction[] = [
+      { ...base, id: 'a', date: '2026-01-05', type: 'income', description: 'Salary', amountPaise: 9000, categoryId: null },
+      { ...base, id: 'b', date: '2026-01-06', type: 'expense', description: 'Lunch', amountPaise: 400, categoryId: null },
+    ]
+    expect(summarizeExpenseReport(transactions, [], 'income')).toMatchObject({ totalPaise: 9000, transactionCount: 1 })
+    expect(reportInsights(transactions, '2026-01-05', '2026-01-06', 'income').largest?.id).toBe('a')
+  })
 })

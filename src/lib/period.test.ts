@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currentPeriodYear, makePeriod, monthPeriod, periodYearOptions, shiftMonth } from './period'
+import { currentPeriodYear, makePeriod, monthPeriod, periodMonths, periodYearOptions, shiftMonth } from './period'
 
 describe('periods', () => {
   it('builds calendar and Indian financial years', () => {
@@ -28,5 +28,11 @@ describe('single month', () => {
   it('moves across year boundaries', () => {
     expect(shiftMonth('2026-01', -1)).toBe('2025-12')
     expect(shiftMonth('2025-12', 1)).toBe('2026-01')
+  })
+
+  it('lists the months a period covers, April to March for a financial year', () => {
+    expect(periodMonths(makePeriod('financial', 2026))).toEqual(['2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03'])
+    expect(periodMonths(makePeriod('calendar', 2026))).toHaveLength(12)
+    expect(periodMonths(makePeriod('calendar', 2026))[0]).toBe('2026-01')
   })
 })

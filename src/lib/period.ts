@@ -55,3 +55,10 @@ export function shiftMonth(month: string, delta: number): string {
   const date = new Date(Date.UTC(year, number - 1 + delta, 1))
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
+
+/** The `YYYY-MM` months a period covers, in order (April to March for a financial year). */
+export function periodMonths(period: Pick<Period, 'startDate' | 'endDate'>): string[] {
+  const months: string[] = []
+  for (let month = period.startDate.slice(0, 7); month <= period.endDate.slice(0, 7); month = shiftMonth(month, 1)) months.push(month)
+  return months
+}

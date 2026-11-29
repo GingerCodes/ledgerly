@@ -988,3 +988,7 @@ button.auth-switch, a.auth-switch { display: inline-flex; align-items: center; j
   .txn-head, .txn-body, .txn-footer { padding-right: 16px; padding-left: 16px; }
   .txn-pair { grid-template-columns: 1fr; }
 }
+
+.type-filter { padding: 12px 19px; border-bottom: 1px solid var(--ln-edf1ed); }
+.type-filter .segmented { max-width: 460px; }
+@media (max-width: 760px) { .type-filter { padding: 12px 14px; } .app-shell .type-filter .segmented button { min-height: 40px; font-size: 13px; } }

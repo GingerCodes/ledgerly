@@ -3,6 +3,7 @@ import { accountLabel, categoryPath, type Transaction } from '../../domain/model
 import { useFinance } from '../../app/finance-context'
 import { ComboBox } from '../../components/ComboBox'
 import { EmptyState } from '../../components/EmptyState'
+import type { ReportType } from '../../domain/reports'
 import { ALL_ACCOUNTS, ALL_CATEGORIES, UNCATEGORIZED, type ExpenseReport } from './useExpenseReport'
 import { ReportResults } from './ReportResults'
 
@@ -13,7 +14,7 @@ export function ReportsPage({ report, onEditTransaction }: {
   const { accounts, categories } = useFinance()
   const {
     reportStartDate, setReportStartDate, reportEndDate, setReportEndDate,
-    reportAccountId, setReportAccountId, reportCategoryId, setReportCategoryId, includeReportSubcategories, setIncludeReportSubcategories,
+    reportType, setReportType, reportAccountId, setReportAccountId, reportCategoryId, setReportCategoryId, includeReportSubcategories, setIncludeReportSubcategories,
     reportFilters, reportError, generateExpenseReport,
   } = report
 
@@ -21,14 +22,20 @@ export function ReportsPage({ report, onEditTransaction }: {
     <>
               <section className="page-heading">
                 <div>
-                  <p className="eyebrow">EXPENSE ANALYSIS</p>
+                  <p className="eyebrow">SPENDING &amp; INCOME ANALYSIS</p>
                   <h1>Reports</h1>
-                  <p className="page-subtitle">Summarize category spending for any date range, account and category.</p>
+                  <p className="page-subtitle">Summarize spending or income by category for any date range and account.</p>
                 </div>
               </section>
               <section className="panel report-filter-panel">
                 <form onSubmit={generateExpenseReport}>
                   <div className="report-filter-grid">
+                    <label>Report on
+                      <select value={reportType} onChange={(event) => setReportType(event.target.value as ReportType)}>
+                        <option value="expense">Expenses</option>
+                        <option value="income">Income</option>
+                      </select>
+                    </label>
                     <label>From date<input required type="date" value={reportStartDate} onChange={(event) => setReportStartDate(event.target.value)} /></label>
                     <label>To date<input required type="date" value={reportEndDate} onChange={(event) => setReportEndDate(event.target.value)} /></label>
                     <label>Account
@@ -53,9 +60,9 @@ export function ReportsPage({ report, onEditTransaction }: {
                 </form>
               </section>
               {reportFilters ? <ReportResults filters={reportFilters} report={report} onEditTransaction={onEditTransaction} /> : (
-                <section className="panel report-empty"><EmptyState>Choose a period and category, then generate a report.</EmptyState></section>
+                <section className="panel report-empty"><EmptyState>Choose what to report on and a period, then generate a report.</EmptyState></section>
               )}
-              <p className="report-footnote">Reports include expenses only. Income and transfers are excluded; date boundaries are inclusive.</p>
+              <p className="report-footnote">A report covers either expenses or income. Transfers between your accounts are never included; date boundaries are inclusive.</p>
     </>
   )
 }

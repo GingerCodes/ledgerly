@@ -45,7 +45,7 @@ describe('pages render', () => {
 
     expect(render(<OverviewPage onNavigate={() => undefined} onEditTransaction={() => undefined} />)).toContain('Net worth')
     expect(render(<TransactionsPage period={makePeriod('calendar', 2026)} onYearChange={() => undefined} onOpenForm={() => undefined} />)).toContain('Groceries')
-    expect(render(<TransactionsPage period={makePeriod('calendar', 2020)} onYearChange={() => undefined} onOpenForm={() => undefined} />)).toContain('No transactions found for this period')
+    expect(render(<TransactionsPage period={makePeriod('calendar', 2020)} onYearChange={() => undefined} onOpenForm={() => undefined} />)).toContain('No transactions match these filters')
     expect(render(<ReportsHarness />)).toContain('Generate report')
     const accountsPage = render(<AccountsPage />)
     expect(accountsPage).toContain('Balance snapshots')

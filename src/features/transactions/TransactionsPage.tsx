@@ -1,12 +1,21 @@
 import { useRef, useState } from 'react'
 import { Download, Plus, Search, X } from 'lucide-react'
-import { type Transaction } from '../../domain/models'
+import { type Transaction, type TransactionType } from '../../domain/models'
 import { useFinance, useFinanceQuery } from '../../app/finance-context'
-import { makePeriod, periodYearOptions, type Period } from '../../lib/period'
+import { makePeriod, monthPeriod, periodMonths, periodYearOptions, type Period } from '../../lib/period'
 import { downloadFile } from '../../lib/format'
 import { exportTransactionsCsv } from '../../data/transactions-csv'
 import { EmptyState } from '../../components/EmptyState'
+import { SegmentedControl, type SegmentedOption } from '../../components/SegmentedControl'
 import { TransactionTable } from '../../components/TransactionTable'
+
+type TypeFilter = 'all' | TransactionType
+const TYPE_FILTERS: Array<SegmentedOption<TypeFilter>> = [
+  { value: 'all', label: 'All' },
+  { value: 'expense', label: 'Expenses', tone: 'expense' },
+  { value: 'income', label: 'Income' },
+  { value: 'transfer', label: 'Transfers' },
+]
 
 export function TransactionsPage({ period, onYearChange, onOpenForm }: {
   period: Period
@@ -18,14 +27,23 @@ export function TransactionsPage({ period, onYearChange, onOpenForm }: {
   const [transactionSearch, setTransactionSearch] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
   const clearSearch = () => { setTransactionSearch(''); searchRef.current?.focus() }
-  const transactions = useFinanceQuery((db) => db.getTransactions(period.startDate, period.endDate, transactionSearch), [period.startDate, period.endDate, transactionSearch])
+  const [month, setMonth] = useState('')
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
+  const months = periodMonths(period)
+  // A month from another year or period mode no longer applies once the period changes, which falls back to the whole period.
+  const activeMonth = months.includes(month) ? month : ''
+  const range = activeMonth ? monthPeriod(activeMonth) : period
+  const type = typeFilter === 'all' ? null : typeFilter
+  const transactions = useFinanceQuery((db) => db.getTransactions(range.startDate, range.endDate, transactionSearch, type), [range.startDate, range.endDate, transactionSearch, type])
+
+  const exportLabel = `${activeMonth ? range.label : period.label}${type ? ` ${TYPE_FILTERS.find((item) => item.value === typeFilter)?.label.toLowerCase()}` : ''}`
 
   function exportYearCsv() {
     try {
-      const csv = exportTransactionsCsv(database.getTransactions(period.startDate, period.endDate))
-      const fileLabel = period.mode === 'financial' ? `fy${period.year}-${String(period.year + 1).slice(2)}` : String(period.year)
-      downloadFile(`transactions-${fileLabel}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-      showSuccess(`${period.label} transactions exported. Account numbers are not included.`)
+      const csv = exportTransactionsCsv(database.getTransactions(range.startDate, range.endDate, '', type))
+      const fileLabel = activeMonth || (period.mode === 'financial' ? `fy${period.year}-${String(period.year + 1).slice(2)}` : String(period.year))
+      downloadFile(`transactions-${fileLabel}${type ? `-${type}` : ''}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+      showSuccess(`${exportLabel} exported. Account numbers are not included.`)
     } catch (error) {
       showError(error)
     }
@@ -43,10 +61,15 @@ export function TransactionsPage({ period, onYearChange, onOpenForm }: {
                   <div className="toolbar-controls">
                     <label className="search-field"><Search size={16} /><input ref={searchRef} value={transactionSearch} onChange={(event) => setTransactionSearch(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape' && transactionSearch) { event.stopPropagation(); clearSearch() } }} placeholder="Search descriptions" aria-label="Search descriptions" />{transactionSearch && <button type="button" className="search-clear" aria-label="Clear search" onClick={clearSearch}><X size={14} /></button>}</label>
                     <select className="year-select" aria-label="Period" value={period.year} onChange={(event) => onYearChange(Number(event.target.value))}>{periodYearOptions(period.mode).map((value) => <option key={value} value={value}>{makePeriod(period.mode, value).label}</option>)}</select>
-                    <button className="button button-secondary" onClick={exportYearCsv}><Download size={15} /> Export {period.label}</button>
+                    <select className="year-select" aria-label="Month" value={activeMonth} onChange={(event) => setMonth(event.target.value)}>
+                      <option value="">All months</option>
+                      {months.map((value) => <option key={value} value={value}>{monthPeriod(value).label}</option>)}
+                    </select>
+                    <button className="button button-secondary" onClick={exportYearCsv}><Download size={15} /> Export {exportLabel}</button>
                   </div>
                 </div>
-                {transactions.length ? <TransactionTable transactions={transactions} accounts={accounts} categories={categories} onEdit={(item) => onOpenForm(item)} /> : <EmptyState>No transactions found for this period.</EmptyState>}
+                <div className="type-filter"><SegmentedControl options={TYPE_FILTERS} value={typeFilter} onChange={setTypeFilter} label="Transaction type" /></div>
+                {transactions.length ? <TransactionTable transactions={transactions} accounts={accounts} categories={categories} onEdit={(item) => onOpenForm(item)} /> : <EmptyState>No transactions match these filters.</EmptyState>}
               </section>
             </>
   )
