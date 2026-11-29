@@ -25,8 +25,8 @@ h2 { margin-bottom: 0; font-size: 16px; font-weight: 700; letter-spacing: -.35px
 .panel-subtitle { margin: 6px 0 0; }
 .empty-state { display: flex; min-height: 90px; align-items: center; justify-content: center; gap: 8px; }
 .align-right { text-align: right; }
-.compact-table .data-table th:nth-child(4),
-.compact-table .data-table td:nth-child(4) { display: none; }
+.app-shell .compact-table .data-table th:nth-child(4),
+.app-shell .compact-table .data-table td:nth-child(4) { display: none; }
 .form-card { margin-bottom: 16px; padding: 20px; border: 1px solid var(--ln-dfe9e1); border-radius: 11px; background: var(--bg-ffffff); box-shadow: var(--shadow); }
 .compact-form { margin-bottom: 16px; }
 .form-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
@@ -219,3 +219,4 @@ input[list]::-webkit-calendar-picker-indicator { display: none !important; }
 .chip-more { border-style: dashed; color: var(--tx-428061); }
 .chips-group { display: contents; }
 .modal-content:focus { outline: none; }
+.eyebrow { margin: 0 0 8px; font-weight: 700; letter-spacing: 1.12px; }
