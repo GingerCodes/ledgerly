@@ -1,89 +1,98 @@
-:root {
-  font-family: 'Segoe UI', Arial, sans-serif;
-  color: #23332d;
-  background: #f5f7f4;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-optical-sizing: auto;
-  font-weight: 400;
+/* Cascade layers, weakest to strongest. A rule in a later layer beats one in an earlier layer whatever its selector, so precedence no longer depends on selector length or !important.
+   app = the in-app (`.app-shell …`) rules, which refine the general and area styles above them; they stay scoped to the signed-in app so the public pages are unaffected. */
+@layer reset, base, shell, features, app, landing, motion;
 
-  --ink: #20332c;
-  --muted: #78867f;
-  --soft: #9aa69f;
-  --line: #e7ece8;
-  --paper: #fff;
-  --canvas: #f5f7f4;
-  --green: #245c48;
-  --green-dark: #174432;
-  --green-pale: #eaf3ed;
-  --coral: #c76c58;
-  --blue: #6387b1;
-  --purple: #8d78a9;
-  --gradient-primary: var(--green);
-  --glow: 0 2px 6px rgba(34, 86, 62, .12);
-  --card-accent: var(--paper);
-  --positive: var(--tx-315f44);
-  --positive-bg: var(--bg-eef6f0);
-  --chart-1: #245c48;
-  --chart-2: #589368;
-  --chart-3: #c9a227;
-  --chart-4: #b4533f;
-  --chart-5: #5b7db1;
-  --chart-6: #b8c2bb;
-  --green-text: #245c48;
-  --green-dark-text: #174432;
-  --topbar-bg: rgba(255, 255, 255, .94);
-  --nav-bg: rgba(255, 255, 255, .97);
-  --spark-line: rgba(36, 92, 72, .35);
-  --spark-color: #245c48;
-  --shadow: 0 8px 26px rgba(37, 61, 48, 0.045);
-  color-scheme: light;
+@layer reset {
+  :root {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #23332d;
+    background: #f5f7f4;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
+    font-weight: 400;
+
+    --ink: #20332c;
+    --muted: #78867f;
+    --soft: #9aa69f;
+    --line: #e7ece8;
+    --paper: #fff;
+    --canvas: #f5f7f4;
+    --green: #245c48;
+    --green-dark: #174432;
+    --green-pale: #eaf3ed;
+    --coral: #c76c58;
+    --blue: #6387b1;
+    --purple: #8d78a9;
+    --gradient-primary: var(--green);
+    --glow: 0 2px 6px rgba(34, 86, 62, .12);
+    --card-accent: var(--paper);
+    --positive: var(--tx-315f44);
+    --positive-bg: var(--bg-eef6f0);
+    --chart-1: #245c48;
+    --chart-2: #589368;
+    --chart-3: #c9a227;
+    --chart-4: #b4533f;
+    --chart-5: #5b7db1;
+    --chart-6: #b8c2bb;
+    --green-text: #245c48;
+    --green-dark-text: #174432;
+    --topbar-bg: rgba(255, 255, 255, .94);
+    --nav-bg: rgba(255, 255, 255, .97);
+    --spark-line: rgba(36, 92, 72, .35);
+    --spark-color: #245c48;
+    --shadow: 0 8px 26px rgba(37, 61, 48, 0.045);
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color: #dbe6df;
+    background: #0f1613;
+    --ink: #e8efe9;
+    --muted: #9aa8a0;
+    --soft: #8a988f;
+    --line: #2a3630;
+    --paper: #18211c;
+    --canvas: #0f1613;
+    --green: #2d7358;
+    --green-dark: #235a45;
+    --green-pale: #1b2f26;
+    --green-text: #7cc9a0;
+    --green-dark-text: #9bd8b6;
+    --coral: #d8806c;
+    --blue: #7fa3cf;
+    --purple: #a791c4;
+    --topbar-bg: rgba(24, 33, 28, .94);
+    --nav-bg: rgba(24, 33, 28, .97);
+    --spark-line: rgba(124, 201, 160, .45);
+    --spark-color: #4aa57c;
+    --shadow: 0 8px 26px rgba(0, 0, 0, .35);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--canvas);
+  }
+  button,
+  input,
+  select,
+  textarea { font: inherit; }
+  input,
+  select,
+  textarea { color: var(--ink); background-color: var(--paper); }
+  button { cursor: pointer; }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid rgba(47, 119, 87, 0.24);
+    outline-offset: 2px;
+  }
+  ::selection { color: var(--tx-163d2d); background: var(--bg-d7ecde); }
+  #root { min-height: 100vh; }
 }
-
-:root[data-theme='dark'] {
-  color: #dbe6df;
-  background: #0f1613;
-  --ink: #e8efe9;
-  --muted: #9aa8a0;
-  --soft: #8a988f;
-  --line: #2a3630;
-  --paper: #18211c;
-  --canvas: #0f1613;
-  --green: #2d7358;
-  --green-dark: #235a45;
-  --green-pale: #1b2f26;
-  --green-text: #7cc9a0;
-  --green-dark-text: #9bd8b6;
-  --coral: #d8806c;
-  --blue: #7fa3cf;
-  --purple: #a791c4;
-  --topbar-bg: rgba(24, 33, 28, .94);
-  --nav-bg: rgba(24, 33, 28, .97);
-  --spark-line: rgba(124, 201, 160, .45);
-  --spark-color: #4aa57c;
-  --shadow: 0 8px 26px rgba(0, 0, 0, .35);
-  color-scheme: dark;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
-  background: var(--canvas);
-}
-
-button, input, select, textarea { font: inherit; }
-input, select, textarea { color: var(--ink); background-color: var(--paper); }
-button { cursor: pointer; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: 3px solid rgba(47, 119, 87, 0.24);
-  outline-offset: 2px;
-}
-
-::selection { color: var(--tx-163d2d); background: var(--bg-d7ecde); }
-
-#root { min-height: 100vh; }
