@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { currentPeriodYear, makePeriod, monthPeriod, periodMonths, periodYearOptions, rangePresets, shiftMonth } from './period'
+import { currentPeriodYear, makePeriod, monthPeriod, rangePresets, shiftMonth } from './period'
 
 describe('periods', () => {
   it('builds calendar and Indian financial years', () => {
@@ -14,9 +14,6 @@ describe('periods', () => {
     expect(currentPeriodYear('calendar', new Date(2026, 2, 31))).toBe(2026)
   })
 
-  it('lists the newest periods first', () => {
-    expect(periodYearOptions('financial', 3, new Date(2026, 0, 15))).toEqual([2025, 2024, 2023])
-  })
 })
 
 describe('single month', () => {
@@ -28,12 +25,6 @@ describe('single month', () => {
   it('moves across year boundaries', () => {
     expect(shiftMonth('2026-01', -1)).toBe('2025-12')
     expect(shiftMonth('2025-12', 1)).toBe('2026-01')
-  })
-
-  it('lists the months a period covers, April to March for a financial year', () => {
-    expect(periodMonths(makePeriod('financial', 2026))).toEqual(['2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03'])
-    expect(periodMonths(makePeriod('calendar', 2026))).toHaveLength(12)
-    expect(periodMonths(makePeriod('calendar', 2026))[0]).toBe('2026-01')
   })
 
   it('builds the quick report ranges for a financial year and for a calendar year', () => {
@@ -53,5 +44,12 @@ describe('single month', () => {
     expect(rangePresets('financial').some((preset) => preset.id === 'this-year')).toBe(false)
     expect(rangePresets('financial').find((preset) => preset.id === 'last-year')?.label).toBe('Last FY')
     expect(rangePresets('calendar').find((preset) => preset.id === 'last-year')?.label).toBe('Last year')
+  })
+
+  it('can make the year choice run to the end of the year instead of to today', () => {
+    const whole = rangePresets('financial', new Date(2026, 10, 29), { wholeYear: true })
+    expect(whole.find((preset) => preset.id === 'this-year')).toMatchObject({ label: 'This FY', startDate: '2026-04-01', endDate: '2027-03-31' })
+    expect(whole.some((preset) => preset.id === 'ytd')).toBe(false)
+    expect(rangePresets('calendar', new Date(2026, 10, 29), { wholeYear: true }).find((preset) => preset.id === 'this-year')?.label).toBe('This year')
   })
 })

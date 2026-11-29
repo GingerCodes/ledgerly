@@ -2,10 +2,9 @@
 import { createRequire } from 'node:module'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FinanceProvider } from '../../app/FinanceProvider'
 import { FinanceDatabase } from '../../data/finance-database'
-import { makePeriod } from '../../lib/period'
 import { fakeSupabase } from '../../test-support/fake-supabase'
 import { TransactionsPage } from './TransactionsPage'
 
@@ -18,13 +17,17 @@ const row = (id: string, description: string) => ({
   description, amount_paise: 1000, category_id: null, notes: '', created_at: '2026-03-05T00:00:00Z', updated_at: '2026-03-05T00:00:00Z',
 })
 
+afterEach(() => vi.useRealTimers())
+
 describe('transaction search', () => {
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 10, 15)) })
+
   it('shows a clear button only while there is text, and clearing restores every transaction', async () => {
     const database = await FinanceDatabase.open(fakeSupabase({ transactions: [row('a', 'Groceries'), row('b', 'Taxi')] }), 'search-user')
     render(
       <MemoryRouter>
         <FinanceProvider database={database}>
-          <TransactionsPage period={makePeriod('calendar', 2026)} onYearChange={() => undefined} onOpenForm={() => undefined} />
+          <TransactionsPage mode="calendar" onOpenForm={() => undefined} />
         </FinanceProvider>
       </MemoryRouter>,
     )
