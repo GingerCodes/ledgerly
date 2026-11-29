@@ -6,7 +6,7 @@ import { AddMenu, type AddKind } from '../components/AddMenu'
 import { Logo } from '../components/Logo'
 import { LegalLinks } from '../features/legal/LegalLinks'
 import { MobileMenu } from '../components/MobileMenu'
-import { Notice } from '../components/Notice'
+import { NoticeBanner } from '../components/Notice'
 import { OverviewPage } from '../features/overview/OverviewPage'
 import { useExpenseReport } from '../features/reports/useExpenseReport'
 import { ModalDialog } from '../components/ModalDialog'
@@ -37,7 +37,7 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
   yearView: PeriodMode
   onUpdateYearView: (mode: PeriodMode) => Promise<Error | null>
 }) {
-  const { database, accounts, categories, notice, clearNotice, runAction, showError } = useFinance()
+  const { database, accounts, categories, clearNotice, runAction, showError } = useFinance()
   const { pathname, key: locationKey, state: locationState } = useLocation()
   const startWith = (locationState as { add?: 'account' | 'deposit' } | null)?.add
   const navigate = useNavigate()
@@ -132,7 +132,7 @@ export function AppShell({ userName, fullName, email, onSignOut, onUpdateName, y
         </header>
 
         <main className="page-content">
-          <Notice error={notice.error} success={notice.success} />
+          <NoticeBanner />
           <div className="page-transition" key={activeSection?.id ?? pathname}>
           <ErrorBoundary inline resetKey={pathname}>
           <Suspense fallback={<div className="page-loading" role="status"><span>Loading…</span><div className="loading-bar" aria-hidden="true" /></div>}>

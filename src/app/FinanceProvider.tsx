@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { SyncConflictError } from '../data/cloud-sync'
 import type { FinanceDatabase } from '../data/finance-database'
-import { FinanceContext, type FinanceContextValue, type NoticeState } from './finance-context'
+import type { Transaction } from '../domain/models'
+import { FinanceContext, NoticeContext, type FinanceContextValue, type NoticeState } from './finance-context'
 
 const NO_NOTICE: NoticeState = { error: '', success: '' }
 /** Coming back to the app checks the server for changes made elsewhere, at most this often. */
@@ -50,17 +51,27 @@ export function FinanceProvider({ database, children }: { database: FinanceDatab
     }
   }, [database, refresh])
 
-  const data = useMemo(() => ({
-    revision,
-    accounts: database.getAccounts(),
-    categories: database.getCategories(),
-    deposits: database.getFixedDeposits(),
-    snapshots: database.getBalanceSnapshots(),
-  }), [database, revision])
+  const data = useMemo(() => {
+    const cache: { everything?: Transaction[] } = {}
+    return {
+      revision,
+      accounts: database.getAccounts(),
+      categories: database.getCategories(),
+      deposits: database.getFixedDeposits(),
+      snapshots: database.getBalanceSnapshots(),
+      // Read on first use after each change, then shared: several screens need the full list.
+      allTransactions: () => (cache.everything ??= database.getAllTransactions()),
+    }
+  }, [database, revision])
 
+  // Depends only on the data and on callbacks that never change, so a new message does not give consumers a new value.
   const value = useMemo<FinanceContextValue>(
-    () => ({ database, ...data, notice, refresh, runAction, showSuccess, showError, clearNotice }),
-    [database, data, notice, refresh, runAction, showSuccess, showError, clearNotice],
+    () => ({ database, ...data, refresh, runAction, showSuccess, showError, clearNotice }),
+    [database, data, refresh, runAction, showSuccess, showError, clearNotice],
   )
-  return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>
+  return (
+    <FinanceContext.Provider value={value}>
+      <NoticeContext.Provider value={notice}>{children}</NoticeContext.Provider>
+    </FinanceContext.Provider>
+  )
 }

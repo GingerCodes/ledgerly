@@ -1,12 +1,16 @@
 import { createContext, useContext, useMemo } from 'react'
 import type { FinanceDatabase } from '../data/finance-database'
-import type { Account, BalanceSnapshot, Category, FixedDeposit } from '../domain/models'
+import type { Account, BalanceSnapshot, Category, FixedDeposit, Transaction } from '../domain/models'
 
 export interface NoticeState {
   error: string
   success: string
 }
 
+/**
+ * The finance data and the functions that change it. This value only changes when the data does: the banner message
+ * lives in its own context (`NoticeContext`), so showing or hiding a message does not re-render every screen.
+ */
 export interface FinanceContextValue {
   database: FinanceDatabase
   /** Bumps after every successful change so memoized queries re-run. */
@@ -15,7 +19,8 @@ export interface FinanceContextValue {
   categories: Category[]
   deposits: FixedDeposit[]
   snapshots: BalanceSnapshot[]
-  notice: NoticeState
+  /** Every transaction, read once per change and shared by all the screens that ask (call it while rendering). */
+  allTransactions: () => Transaction[]
   refresh: () => void
   /** Runs a change, refreshes data and shows the result; rethrows so forms can stay open on failure. */
   runAction: (action: () => Promise<unknown>, success: string) => Promise<void>
@@ -25,6 +30,13 @@ export interface FinanceContextValue {
 }
 
 export const FinanceContext = createContext<FinanceContextValue | null>(null)
+
+/** The success or error message shown at the top of a screen. */
+export const NoticeContext = createContext<NoticeState>({ error: '', success: '' })
+
+export function useNotice(): NoticeState {
+  return useContext(NoticeContext)
+}
 
 export function useFinance(): FinanceContextValue {
   const value = useContext(FinanceContext)

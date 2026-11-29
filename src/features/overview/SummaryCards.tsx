@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { ArrowDownLeft, ArrowUpRight, PiggyBank, Wallet } from 'lucide-react'
-import { useFinance, useFinanceQuery } from '../../app/finance-context'
+import { useFinance } from '../../app/finance-context'
 import { formatRupees, type YearSummary } from '../../domain/models'
 import { monthlyNetWorth } from '../../domain/networth'
 import { percentChange, savingsRate } from '../../domain/overview'
@@ -10,8 +10,8 @@ import { Delta } from './Delta'
 import { NetWorthSparkline } from './NetWorthSparkline'
 
 export function SummaryCards({ month, summary, previous }: { month: string; summary: YearSummary; previous: YearSummary }) {
-  const { accounts, deposits } = useFinance()
-  const transactions = useFinanceQuery((database) => database.getAllTransactions(), [])
+  const { accounts, deposits, allTransactions } = useFinance()
+  const transactions = allTransactions()
   const points = useMemo(
     () => monthlyNetWorth({ accounts, transactions, deposits, endMonth: month, months: 12 }),
     [accounts, transactions, deposits, month],

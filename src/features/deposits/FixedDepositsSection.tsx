@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BriefcaseBusiness, Check, Coins, Pencil, Plus } from 'lucide-react'
 import { accountLabel, closedDateOf, estimateFixedDepositMaturityValue, formatRupees, interestFrequencyLabel, type FixedDeposit } from '../../domain/models'
 import { fdPayoutSummary, payoutDescription } from '../../domain/fd-payouts'
-import { useFinance, useFinanceQuery } from '../../app/finance-context'
+import { useFinance } from '../../app/finance-context'
 import { todayIso } from '../../lib/dates'
 import { maskAccountNumber } from '../../lib/format'
 import type { FinanceDatabase } from '../../data/finance-database'
@@ -13,11 +13,11 @@ import { DepositForm } from './DepositForm'
 import { RecordInterestForm } from './RecordInterestForm'
 
 export function FixedDepositsSection({ startWithForm = false }: { startWithForm?: boolean }) {
-  const { database, accounts, deposits, runAction } = useFinance()
+  const { database, accounts, deposits, runAction, allTransactions } = useFinance()
   const [depositForm, setDepositForm] = useState<FixedDeposit | null | undefined>(() => (startWithForm ? null : undefined))
   const [closing, setClosing] = useState<FixedDeposit | null>(null)
   const [recording, setRecording] = useState<FixedDeposit | null>(null)
-  const transactions = useFinanceQuery((database) => database.getAllTransactions(), [])
+  const transactions = allTransactions()
   const today = todayIso()
 
   async function recordInterest(deposit: FixedDeposit, value: { date: string; accountId: string; amountPaise: number }) {

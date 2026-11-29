@@ -1,4 +1,4 @@
-import { useFinance, useFinanceQuery } from '../../app/finance-context'
+import { useFinance } from '../../app/finance-context'
 import { payoutsToRecord } from '../../domain/fd-payouts'
 import { accountLabel, formatRupees } from '../../domain/models'
 import { overdueDeposits, upcomingMaturities } from '../../domain/overview'
@@ -8,11 +8,11 @@ import { ChevronRight } from 'lucide-react'
 const SAVINGS_SHOWN = 5
 
 export function UpcomingPanel({ onNavigate }: { onNavigate: () => void }) {
-  const { accounts, deposits } = useFinance()
+  const { accounts, deposits, allTransactions } = useFinance()
   const today = todayIso()
   const upcoming = upcomingMaturities(deposits, today)
   const overdue = overdueDeposits(deposits, today)
-  const transactions = useFinanceQuery((database) => database.getAllTransactions(), [])
+  const transactions = allTransactions()
   const toRecord = payoutsToRecord(deposits, today, transactions)
   const savings = accounts.filter((account) => account.type === 'savings' && account.status === 'active').sort((a, b) => b.currentBalancePaise - a.currentBalancePaise)
   const shownSavings = savings.slice(0, SAVINGS_SHOWN)
