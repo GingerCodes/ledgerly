@@ -1,6 +1,6 @@
 import { LogOut } from 'lucide-react'
 
-/** Shown only in the installed app and on phones (see .signout-panel in App.css); elsewhere Sign out is in the sidebar. */
+/** Shown only in the installed app and on phones (see .signout-panel in src/styles/shell.css); elsewhere Sign out is in the sidebar. */
 export function SignOutPanel({ onSignOut }: { onSignOut: () => void }) {
   return (
     <section className="panel signout-panel">
