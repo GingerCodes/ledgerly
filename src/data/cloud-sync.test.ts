@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import initSqlJs from 'sql.js'
 import { describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { CLIENT_API_VERSION, getCloudChanges, loadCloudSnapshot, parseCloudSnapshot, saveCloudChanges } from './cloud-sync'
+import { CLIENT_API_VERSION, getCloudChanges, loadCloudSnapshot, parseCloudSnapshot, saveCloudChanges, SyncConflictError } from './cloud-sync'
 import { schema, seedDefaults } from './schema'
 
 const emptySnapshot = { revision: 3, accounts: [], categories: [], transactions: [], fixed_deposits: [], balance_snapshots: [], transaction_changes: [] }
@@ -45,6 +45,7 @@ describe('loading and saving', () => {
     expect(payload.changes.accounts.upsert.map((row: { id: string }) => row.id)).toEqual(['CASH'])
     expect(payload.changes.categories.upsert.length).toBeGreaterThan(0)
     await expect(saveCloudChanges(clientReturning({ error: { message: 'FINANCE_OUTDATED' } }), 3, before, after)).rejects.toThrow('out of date')
+    await expect(saveCloudChanges(clientReturning({ error: { message: 'FINANCE_CONFLICT: data changed in another session. Reload before saving.' } }), 3, before, after)).rejects.toBeInstanceOf(SyncConflictError)
     await expect(saveCloudChanges(clientReturning({ data: 'x' }), 3, before, after)).rejects.toThrow('invalid finance revision')
   })
 
