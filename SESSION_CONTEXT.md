@@ -74,6 +74,8 @@ The user selected Supabase as the cloud source of truth. Do not create test tran
 
 ## Verification state
 
+- TypeScript runs in `strict` mode (`tsconfig.app.json`, `tsconfig.node.json`); `npm run typecheck` (`tsc -b`) runs in CI before lint results are trusted and before deploy, as well as inside `npm run build`.
+
 - 23 test files, 64 tests pass (`npm test`); `npm run lint` and `npm run build` pass. Tests use a real in-memory SQLite database with a fake Supabase client (`src/test-support/fake-supabase.ts`) and jsdom + Testing Library for components. The SQL functions are not tested outside a real Supabase project.
 - The user confirmed on real devices: the FD funding migration and delete-account work, and the iPad/phone layouts are fine after the responsive fixes.
 - UI was also checked in headless Chromium and WebKit with a fake signed-in session (route-mocked `finance_load_snapshot`, `finance_apply_changes`, and `/auth/v1/**`, plus a `sb-test-auth-token` localStorage entry and a dev server started with fake `SB_URL` / `SB_ANON_KEY`). Chromium cannot emulate `display-mode: standalone`; real installed-app mode was only simulated.
