@@ -7,7 +7,7 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: createRequire(import.meta.url).resolve('sql.js/dist/sql-wasm.wasm'),
 }))
 
-const deposit = { institution: 'SBI', accountNumber: 'FD-1234', principalPaise: 400_000, startDate: '2026-03-01', maturityDate: '2027-03-01', annualRateBasisPoints: 700, interestType: 'simple' as const, compoundsPerYear: 1, linkedAccountId: null, fundingAccountId: 'SB1', maturityInstruction: '', notes: '' }
+const deposit = { name: '', institution: 'SBI', accountNumber: 'FD-1234', principalPaise: 400_000, startDate: '2026-03-01', maturityDate: '2027-03-01', annualRateBasisPoints: 700, interestType: 'simple' as const, compoundsPerYear: 1, linkedAccountId: null, fundingAccountId: 'SB1', maturityInstruction: '', notes: '' }
 let counter = 0
 async function open() {
   const applied: NonNullable<FakeSupabaseOptions['applied']> = []
@@ -116,7 +116,7 @@ describe('closing a fixed deposit', () => {
   it('sends the new app version so older cached copies are refused', async () => {
     const { database, applied } = await open()
     await database.saveFixedDeposit(deposit)
-    expect(applied[0].changes.client_api_version).toBe(5)
+    expect(applied[0].changes.client_api_version).toBe(6)
     await database.close()
   })
 

@@ -72,6 +72,8 @@ export interface TransactionInput {
 
 export interface FixedDeposit {
   id: string
+  /** Optional label the user gives the deposit; empty when not set. */
+  name: string
   institution: string
   accountNumber: string
   principalPaise: number
@@ -96,6 +98,7 @@ export interface FixedDeposit {
 
 export interface FixedDepositInput {
   id?: string
+  name: string
   institution: string
   accountNumber: string
   principalPaise: number

@@ -9,7 +9,7 @@ const tx = (id: string, date: string, type: Transaction['type'], accountId: stri
   id, date, type, accountId, fromAccountId: null, toAccountId: null, description: id, amountPaise, categoryId: null, notes: '', createdAt: '', updatedAt: '',
 })
 const deposit = (overrides: Partial<FixedDeposit>): FixedDeposit => ({
-  id: 'fd', institution: 'SBI', accountNumber: 'FD', principalPaise: 40_000, startDate: '2026-04-10', maturityDate: '2027-04-10', annualRateBasisPoints: 700,
+  id: 'fd', name: '', institution: 'SBI', accountNumber: 'FD', principalPaise: 40_000, startDate: '2026-04-10', maturityDate: '2027-04-10', annualRateBasisPoints: 700,
   interestType: 'simple', compoundsPerYear: 1, linkedAccountId: null, fundingAccountId: null, maturityInstruction: '', status: 'active', closedDate: null, principalReturned: false, notes: '', createdAt: '', updatedAt: '', ...overrides,
 })
 

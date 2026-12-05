@@ -14,6 +14,7 @@ export function DepositForm({
   onCancel: () => void
   onSave: (value: FixedDepositInput) => Promise<void>
 }) {
+  const [name, setName] = useState(deposit?.name ?? '')
   const [institution, setInstitution] = useState(deposit?.institution ?? '')
   const [accountNumber, setAccountNumber] = useState(deposit?.accountNumber ?? '')
   const [principal, setPrincipal] = useState(deposit ? amountInputValue(deposit.principalPaise) : '')
@@ -42,6 +43,7 @@ export function DepositForm({
       if (!Number.isSafeInteger(compounding)) throw new Error('Compounding periods must be a whole number.')
       estimateFixedDepositMaturityValue({
         id: deposit?.id ?? 'new-deposit',
+        name,
         institution,
         accountNumber,
         principalPaise,
@@ -62,6 +64,7 @@ export function DepositForm({
       })
       await onSave({
         ...(deposit ? { id: deposit.id } : {}),
+        name,
         institution,
         accountNumber,
         principalPaise,
@@ -88,6 +91,7 @@ export function DepositForm({
       </div>
       {formError && <p className="form-error" role="alert">{formError}</p>}
       <div className="form-grid">
+        <label>Name (optional)<input maxLength={100} value={name} onChange={(event) => setName(event.target.value)} placeholder="Emergency fund FD" /></label>
         <label>Bank / institution<input required maxLength={100} value={institution} onChange={(event) => setInstitution(event.target.value)} /></label>
         <label>FD account / reference number<input required maxLength={80} value={accountNumber} onChange={(event) => setAccountNumber(event.target.value)} autoComplete="off" /></label>
         <label>Principal (INR)<input required inputMode="decimal" value={principal} onChange={(event) => setPrincipal(event.target.value)} /></label>

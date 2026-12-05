@@ -34,7 +34,7 @@ export function RecordInterestForm({ deposit, accounts, defaultDate, defaultAmou
   return (
     <form className="form-card" onSubmit={(event) => void submit(event)}>
       <div className="form-heading">
-        <div><p className="eyebrow">Record interest</p><h2>{deposit.institution} {maskAccountNumber(deposit.accountNumber)} · {formatRupees(deposit.principalPaise)}</h2></div>
+        <div><p className="eyebrow">Record interest</p><h2>{deposit.name || deposit.institution} {maskAccountNumber(deposit.accountNumber)} · {formatRupees(deposit.principalPaise)}</h2></div>
         <button type="button" className="button button-quiet" onClick={onCancel}>Cancel</button>
       </div>
       {formError && <p className="form-error" role="alert">{formError}</p>}

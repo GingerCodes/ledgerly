@@ -28,8 +28,22 @@ describe('DepositForm interest frequency', () => {
     expect(onSave.mock.calls[0][0]).toMatchObject({ interestType: 'payout', compoundsPerYear: 4 })
   })
 
+  it('saves the optional name with the deposit', async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined)
+    render(<DepositForm deposit={null} accounts={accounts} onCancel={() => undefined} onSave={onSave} />)
+    fireEvent.change(screen.getByLabelText('Name (optional)'), { target: { value: 'Emergency FD' } })
+    fireEvent.change(screen.getByLabelText('Bank / institution'), { target: { value: 'SBI' } })
+    fireEvent.change(screen.getByLabelText('FD account / reference number'), { target: { value: 'FD1' } })
+    fireEvent.change(screen.getByLabelText('Principal (INR)'), { target: { value: '100000' } })
+    fireEvent.change(screen.getByLabelText('Annual interest rate (%)'), { target: { value: '7' } })
+    fireEvent.change(screen.getByLabelText('Maturity date'), { target: { value: '2030-01-01' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save deposit' }))
+    await waitFor(() => expect(onSave).toHaveBeenCalled())
+    expect(onSave.mock.calls[0][0]).toMatchObject({ name: 'Emergency FD', institution: 'SBI' })
+  })
+
   it('keeps an unusual saved frequency selectable instead of changing it', () => {
-    const deposit = { id: 'fd', institution: 'SBI', accountNumber: 'FD1', principalPaise: 1_000_000, startDate: '2026-01-01', maturityDate: '2027-01-01', annualRateBasisPoints: 700, interestType: 'compound' as const, compoundsPerYear: 365, linkedAccountId: null, fundingAccountId: null, maturityInstruction: '', status: 'active' as const, closedDate: null, principalReturned: false, notes: '', createdAt: '', updatedAt: '' }
+    const deposit = { id: 'fd', name: '', institution: 'SBI', accountNumber: 'FD1', principalPaise: 1_000_000, startDate: '2026-01-01', maturityDate: '2027-01-01', annualRateBasisPoints: 700, interestType: 'compound' as const, compoundsPerYear: 365, linkedAccountId: null, fundingAccountId: null, maturityInstruction: '', status: 'active' as const, closedDate: null, principalReturned: false, notes: '', createdAt: '', updatedAt: '' }
     render(<DepositForm deposit={deposit} accounts={accounts} onCancel={() => undefined} onSave={async () => undefined} />)
     expect((screen.getByLabelText(/Compounded/) as HTMLSelectElement).value).toBe('365')
   })

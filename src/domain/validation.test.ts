@@ -12,7 +12,7 @@ import {
 const expense: TransactionInput = { date: '2026-11-01', type: 'expense', accountId: 'CASH', fromAccountId: null, toAccountId: null, description: 'Lunch', amountPaise: 100, categoryId: null, notes: '' }
 const transfer: TransactionInput = { ...expense, type: 'transfer', accountId: null, fromAccountId: 'CASH', toAccountId: 'SB1' }
 const deposit: FixedDepositInput = {
-  institution: ' SBI ', accountNumber: ' FD1 ', principalPaise: 100000, startDate: '2026-01-01', maturityDate: '2027-01-01', annualRateBasisPoints: 700,
+  name: '', institution: ' SBI ', accountNumber: ' FD1 ', principalPaise: 100000, startDate: '2026-01-01', maturityDate: '2027-01-01', annualRateBasisPoints: 700,
   interestType: 'simple', compoundsPerYear: 1, linkedAccountId: null, fundingAccountId: null, maturityInstruction: ' renew ', notes: ' n ',
 }
 
@@ -48,7 +48,8 @@ describe('other input rules', () => {
   })
 
   it('trims deposit fields and enforces dates, principal, rate and compounding limits', () => {
-    expect(normalizeFixedDepositInput(deposit)).toEqual({ institution: 'SBI', accountNumber: 'FD1', maturityInstruction: 'renew', notes: 'n' })
+    expect(normalizeFixedDepositInput(deposit)).toEqual({ name: '', institution: 'SBI', accountNumber: 'FD1', maturityInstruction: 'renew', notes: 'n' })
+    expect(normalizeFixedDepositInput({ ...deposit, name: '  Emergency FD ' }).name).toBe('Emergency FD')
     expect(() => normalizeFixedDepositInput({ ...deposit, maturityDate: '2025-12-31' })).toThrow('maturity cannot be before')
     expect(() => normalizeFixedDepositInput({ ...deposit, principalPaise: 0 })).toThrow('principal')
     expect(() => normalizeFixedDepositInput({ ...deposit, annualRateBasisPoints: -1 })).toThrow('interest rate')

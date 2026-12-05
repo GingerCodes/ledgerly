@@ -3,7 +3,7 @@ import { estimateFixedDepositMaturityValue, type FixedDeposit, type Transaction 
 import { fdPayoutSchedule, fdPayoutSummary, payoutDescription, payoutsToRecord } from './fd-payouts'
 
 const deposit = (overrides: Partial<FixedDeposit> = {}): FixedDeposit => ({
-  id: 'fd', institution: 'SBI', accountNumber: 'FD1', principalPaise: 10_000_000, startDate: '2026-01-15', maturityDate: '2027-01-15',
+  id: 'fd', name: '', institution: 'SBI', accountNumber: 'FD1', principalPaise: 10_000_000, startDate: '2026-01-15', maturityDate: '2027-01-15',
   annualRateBasisPoints: 700, interestType: 'payout', compoundsPerYear: 4, linkedAccountId: 'SB1', fundingAccountId: 'SB1',
   maturityInstruction: '', status: 'active', closedDate: null, principalReturned: false, notes: '', createdAt: '', updatedAt: '', ...overrides,
 })
