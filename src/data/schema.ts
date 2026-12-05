@@ -60,6 +60,7 @@ export const schema = `
 
   CREATE TABLE fixed_deposits (
     id TEXT PRIMARY KEY,
+    name TEXT DEFAULT '', -- nullable on purpose: server rows have no name until the migration is run
     institution TEXT NOT NULL,
     account_number TEXT NOT NULL,
     principal_paise INTEGER NOT NULL CHECK (principal_paise > 0),
@@ -198,5 +199,6 @@ export function upgradeLegacyBackup(restored: Database): void {
     restored.run('ALTER TABLE fixed_deposits ADD COLUMN funding_account_id TEXT REFERENCES accounts(id) ON DELETE RESTRICT')
   }
   if (!depositColumns.includes('closed_date')) restored.run('ALTER TABLE fixed_deposits ADD COLUMN closed_date TEXT')
+  if (!depositColumns.includes('name')) restored.run("ALTER TABLE fixed_deposits ADD COLUMN name TEXT DEFAULT ''")
   if (!depositColumns.includes('principal_returned')) restored.run('ALTER TABLE fixed_deposits ADD COLUMN principal_returned INTEGER DEFAULT 0')
 }

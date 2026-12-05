@@ -60,6 +60,7 @@ export function normalizeCategoryName(name: string): string {
 
 /** Validates a fixed deposit and returns it with the text fields trimmed. */
 export function normalizeFixedDepositInput(input: FixedDepositInput) {
+  const name = input.name.trim()
   const institution = input.institution.trim()
   const accountNumber = input.accountNumber.trim()
   if (!institution || !accountNumber) {
@@ -77,7 +78,7 @@ export function normalizeFixedDepositInput(input: FixedDepositInput) {
   if (!Number.isSafeInteger(input.compoundsPerYear) || input.compoundsPerYear < 1 || input.compoundsPerYear > 365) {
     throw new Error('Compounding periods per year must be from 1 to 365.')
   }
-  return { institution, accountNumber, maturityInstruction: input.maturityInstruction.trim(), notes: input.notes.trim() }
+  return { name, institution, accountNumber, maturityInstruction: input.maturityInstruction.trim(), notes: input.notes.trim() }
 }
 
 export function validateFixedDepositClose(input: { date: string; interestPaise: number }): void {

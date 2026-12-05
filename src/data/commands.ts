@@ -164,7 +164,7 @@ export function writeTransaction(database: Database, input: TransactionInput, re
 export function writeFixedDeposit(
   database: Database,
   input: FixedDepositInput,
-  fields: { institution: string; accountNumber: string; maturityInstruction: string; notes: string },
+  fields: { name: string; institution: string; accountNumber: string; maturityInstruction: string; notes: string },
 ): string {
   const id = input.id ?? newId()
   const now = currentTime()
@@ -182,11 +182,12 @@ export function writeFixedDeposit(
   const createdAt = existing ? readString(existing, 'created_at') : now
   database.run(
     `INSERT INTO fixed_deposits
-      (id, institution, account_number, principal_paise, start_date, maturity_date,
+      (id, name, institution, account_number, principal_paise, start_date, maturity_date,
        annual_rate_basis_points, interest_type, compounds_per_year, linked_account_id,
        funding_account_id, maturity_instruction, status, notes, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
+       name = excluded.name,
        institution = excluded.institution,
        account_number = excluded.account_number,
        principal_paise = excluded.principal_paise,
@@ -202,6 +203,7 @@ export function writeFixedDeposit(
        updated_at = excluded.updated_at`,
     [
       id,
+      fields.name,
       fields.institution,
       fields.accountNumber,
       input.principalPaise,

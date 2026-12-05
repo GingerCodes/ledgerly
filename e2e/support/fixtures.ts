@@ -32,7 +32,7 @@ export const snapshot = {
     transaction(9, '2026-11-20', 'expense', 'CASH', 'Groceries', 225_000, 'groc'),
   ],
   fixed_deposits: [
-    { id: 'fd1', institution: 'State Bank of India', account_number: 'FD0099887766', principal_paise: 4_000_000, start_date: '2025-12-20', maturity_date: '2026-12-20', annual_rate_basis_points: 710, interest_type: 'compound', compounds_per_year: 4, linked_account_id: 'SB1', funding_account_id: 'SB1', maturity_instruction: '', status: 'active', closed_date: null, principal_returned: 0, notes: '', created_at: '2025-12-20T00:00:00Z', updated_at: '2025-12-20T00:00:00Z' },
+    { id: 'fd1', name: 'Emergency FD', institution: 'State Bank of India', account_number: 'FD0099887766', principal_paise: 4_000_000, start_date: '2025-12-20', maturity_date: '2026-12-20', annual_rate_basis_points: 710, interest_type: 'compound', compounds_per_year: 4, linked_account_id: 'SB1', funding_account_id: 'SB1', maturity_instruction: '', status: 'active', closed_date: null, principal_returned: 0, notes: '', created_at: '2025-12-20T00:00:00Z', updated_at: '2025-12-20T00:00:00Z' },
   ],
   balance_snapshots: [],
   transaction_changes: [],

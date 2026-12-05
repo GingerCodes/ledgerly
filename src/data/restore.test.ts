@@ -11,7 +11,7 @@ const expense = (description: string) => ({
   date: '2026-04-02', type: 'expense' as const, accountId: 'CASH', fromAccountId: null, toAccountId: null,
   description, amountPaise: 2000, categoryId: null, notes: '',
 })
-const deposit = { institution: 'SBI', accountNumber: 'FD-1', principalPaise: 400_000, startDate: '2026-03-01', maturityDate: '2027-03-01', annualRateBasisPoints: 700, interestType: 'simple' as const, compoundsPerYear: 1, linkedAccountId: null, fundingAccountId: 'SB1', maturityInstruction: '', notes: '' }
+const deposit = { name: '', institution: 'SBI', accountNumber: 'FD-1', principalPaise: 400_000, startDate: '2026-03-01', maturityDate: '2027-03-01', annualRateBasisPoints: 700, interestType: 'simple' as const, compoundsPerYear: 1, linkedAccountId: null, fundingAccountId: 'SB1', maturityInstruction: '', notes: '' }
 
 describe('restoring a backup', () => {
   it('replaces the account with the backup and deletes everything that is not in it', async () => {
@@ -54,8 +54,9 @@ describe('restoring a backup', () => {
     await database.restoreBackupBytes(oldBackup)
     expect(database.getFixedDeposits()).toHaveLength(1)
     expect(database.getFixedDeposits()[0].fundingAccountId).toBeNull()
-    await database.saveFixedDeposit({ ...deposit, id: database.getFixedDeposits()[0].id, fundingAccountId: 'SB1' }) // still editable afterwards
-    expect(database.getFixedDeposits()[0].fundingAccountId).toBe('SB1')
+    expect(database.getFixedDeposits()[0].name).toBe('')
+    await database.saveFixedDeposit({ ...deposit, id: database.getFixedDeposits()[0].id, fundingAccountId: 'SB1', name: 'Emergency FD' }) // still editable afterwards
+    expect(database.getFixedDeposits()[0]).toMatchObject({ fundingAccountId: 'SB1', name: 'Emergency FD' })
     await database.close()
   })
 

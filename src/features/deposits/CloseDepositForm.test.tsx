@@ -8,7 +8,7 @@ afterEach(cleanup)
 
 const accounts: Account[] = [{ id: 'SB1', name: 'Savings', type: 'savings', institution: 'HDFC', accountNumber: '12341234', status: 'active', openingDate: '2026-01-01', openingBalancePaise: 5_000_000, currentBalancePaise: 5_000_000, createdAt: '', updatedAt: '' }]
 const deposit = (fundingAccountId: string | null): FixedDeposit => ({
-  id: 'fd', institution: 'SBI', accountNumber: 'FD1', principalPaise: 10_000_000, startDate: '2024-01-01', maturityDate: '2026-01-01', annualRateBasisPoints: 700,
+  id: 'fd', name: '', institution: 'SBI', accountNumber: 'FD1', principalPaise: 10_000_000, startDate: '2024-01-01', maturityDate: '2026-01-01', annualRateBasisPoints: 700,
   interestType: 'simple', compoundsPerYear: 1, linkedAccountId: null, fundingAccountId, maturityInstruction: '', status: 'active', closedDate: null, principalReturned: false, notes: '', createdAt: '', updatedAt: '',
 })
 

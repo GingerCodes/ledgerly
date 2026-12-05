@@ -24,7 +24,7 @@ export function UpcomingPanel({ onNavigate }: { onNavigate: () => void }) {
       {toRecord > 0 && <p className="upcoming-alert" role="status">{toRecord} interest payout{toRecord === 1 ? '' : 's'} to record on your fixed deposits.</p>}
       {upcoming.length ? upcoming.map(({ deposit, estimatePaise }) => (
         <div className="balance-row" key={deposit.id}>
-          <span className="balance-name"><b>{deposit.institution}</b><small>Matures {deposit.maturityDate} · principal {formatRupees(deposit.principalPaise)}</small></span>
+          <span className="balance-name"><b>{deposit.name || deposit.institution}</b><small>Matures {deposit.maturityDate} · principal {formatRupees(deposit.principalPaise)}</small></span>
           <strong>≈ {formatRupees(estimatePaise)}</strong>
         </div>
       )) : <p className="upcoming-none">No deposits maturing in the next 90 days.</p>}
