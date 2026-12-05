@@ -38,7 +38,7 @@ describe('SummaryCards', () => {
   it('shows a selected-month breakdown that adds up to net worth', () => {
     accounts = [account('cash', -500, 'cash'), account('sb1', 10000), account('sb2', 2000, 'savings', 'inactive')]
     const deposit = (status: FixedDeposit['status'], principalPaise: number, startDate: string): FixedDeposit => ({
-      id: status, institution: 'Bank', accountNumber: '', principalPaise, startDate, maturityDate: '2031-01-01',
+      id: status, name: '', institution: 'Bank', accountNumber: '', principalPaise, startDate, maturityDate: '2031-01-01',
       annualRateBasisPoints: 0, interestType: 'simple', compoundsPerYear: 1, linkedAccountId: null,
       fundingAccountId: null, maturityInstruction: '', status, closedDate: null, principalReturned: false, notes: '', createdAt: '', updatedAt: '',
     })
