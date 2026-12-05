@@ -80,7 +80,7 @@ describe('fixed-deposit estimates', () => {
   it('calculates a simple-interest estimate from principal and term', () => {
     const deposit: FixedDeposit = {
       id: 'fd',
-      institution: 'Bank',
+      name: '', institution: 'Bank',
       accountNumber: 'FD-1',
       principalPaise: 100000,
       startDate: '2025-01-01',

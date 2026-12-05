@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { queryRows, readString, type SqlRow } from './rows'
 
 /** Sent with every save. The database function refuses saves from older app versions (see 20261128100000_require_current_client.sql) so a stale cached copy cannot overwrite columns it does not know about. Raise it whenever a migration adds a column. */
-export const CLIENT_API_VERSION = 5
+export const CLIENT_API_VERSION = 6
 export const snapshotTables = [
   'accounts',
   'categories',
@@ -97,7 +97,7 @@ export function hydrateDatabase(database: Database, snapshot: CloudSnapshot): vo
     'amount_paise', 'category_id', 'notes', 'created_at', 'updated_at',
   ])
   insertSnapshotRows(database, 'fixed_deposits', snapshot.fixed_deposits, [
-    'id', 'institution', 'account_number', 'principal_paise', 'start_date', 'maturity_date',
+    'id', 'name', 'institution', 'account_number', 'principal_paise', 'start_date', 'maturity_date',
     'annual_rate_basis_points', 'interest_type', 'compounds_per_year', 'linked_account_id',
     'funding_account_id', 'maturity_instruction', 'status', 'closed_date', 'principal_returned', 'notes', 'created_at', 'updated_at',
   ])

@@ -74,6 +74,7 @@ export function readTransaction(row: SqlRow): Transaction {
 export function readFixedDeposit(row: SqlRow): FixedDeposit {
   return {
     id: readString(row, 'id'),
+    name: String(row['name'] ?? ''),
     institution: readString(row, 'institution'),
     accountNumber: readString(row, 'account_number'),
     principalPaise: readInteger(row, 'principal_paise'),

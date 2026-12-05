@@ -8,7 +8,7 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
 }))
 
 const deposit = (principalPaise: number, fundingAccountId: string | null) => ({
-  institution: 'SBI', accountNumber: 'FD-1', principalPaise, startDate: '2026-03-01', maturityDate: '2027-03-01',
+  name: '', institution: 'SBI', accountNumber: 'FD-1', principalPaise, startDate: '2026-03-01', maturityDate: '2027-03-01',
   annualRateBasisPoints: 700, interestType: 'simple' as const, compoundsPerYear: 1, linkedAccountId: null,
   fundingAccountId, maturityInstruction: '', notes: '',
 })
@@ -32,6 +32,15 @@ describe('fixed deposit funding', () => {
 
     await database.saveFixedDeposit({ ...deposit(500_000, 'SB1'), id })
     expect(balance()).toBe(500_000)
+    await database.close()
+  })
+
+  it('stores the optional name, trims it, and keeps it when the deposit is edited', async () => {
+    const database = await FinanceDatabase.open(fakeSupabase(), 'user-name')
+    const id = await database.saveFixedDeposit({ ...deposit(100_000, null), name: '  Emergency FD ' })
+    expect(database.getFixedDeposits()[0].name).toBe('Emergency FD')
+    await database.saveFixedDeposit({ ...deposit(200_000, null), name: 'Emergency FD', id })
+    expect(database.getFixedDeposits()[0]).toMatchObject({ name: 'Emergency FD', principalPaise: 200_000 })
     await database.close()
   })
 })

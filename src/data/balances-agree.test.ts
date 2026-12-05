@@ -8,7 +8,7 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: createRequire(import.meta.url).resolve('sql.js/dist/sql-wasm.wasm'),
 }))
 
-const base = { institution: 'SBI', accountNumber: 'FD-1234', annualRateBasisPoints: 700, interestType: 'simple' as const, compoundsPerYear: 1, maturityInstruction: '', notes: '' }
+const base = { name: '', institution: 'SBI', accountNumber: 'FD-1234', annualRateBasisPoints: 700, interestType: 'simple' as const, compoundsPerYear: 1, maturityInstruction: '', notes: '' }
 
 /** The Accounts page, the balance reconciliation and net worth must tell the same story, because they share one rule. */
 describe('balances across the app', () => {

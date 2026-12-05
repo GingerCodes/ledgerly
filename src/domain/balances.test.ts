@@ -5,7 +5,7 @@ import type { FixedDeposit } from './models'
 const accounts = [{ id: 'CASH', openingBalancePaise: 10_000 }, { id: 'SB1', openingBalancePaise: 50_000 }, { id: 'SB2', openingBalancePaise: 0 }]
 const move = (date: string, type: Movement['type'], amountPaise: number, ids: Partial<Movement>): Movement => ({ date, type, accountId: null, fromAccountId: null, toAccountId: null, amountPaise, ...ids })
 const deposit = (overrides: Partial<FixedDeposit>): FixedDeposit => ({
-  id: 'fd', institution: 'SBI', accountNumber: 'FD', principalPaise: 20_000, startDate: '2026-04-10', maturityDate: '2027-04-10', annualRateBasisPoints: 700,
+  id: 'fd', name: '', institution: 'SBI', accountNumber: 'FD', principalPaise: 20_000, startDate: '2026-04-10', maturityDate: '2027-04-10', annualRateBasisPoints: 700,
   interestType: 'simple', compoundsPerYear: 1, linkedAccountId: null, fundingAccountId: null, maturityInstruction: '', status: 'active', closedDate: null, principalReturned: false, notes: '', createdAt: '', updatedAt: '', ...overrides,
 })
 const at = (balances: Map<string, number>, id: string) => balances.get(id)
