@@ -59,6 +59,30 @@ describe('period queries', () => {
     expect(() => database.getExpenseReportTransactions('2026-04-01', '2027-03-31', null, null, 'transfer' as never)).toThrow()
     await database.close()
   })
+
+  it('filters by every account involved, together with the other filters', async () => {
+    const transfer = (id: string, from: string, to: string) => ({
+      ...tx(id, '2026-05-03', 'expense', 300), type: 'transfer', account_id: null, from_account_id: from, to_account_id: to,
+    })
+    const database = await FinanceDatabase.open(fakeSupabase({
+      transactions: [
+        tx('spend', '2026-05-01', 'expense', 100),
+        tx('pay', '2026-05-02', 'income', 9000),
+        transfer('out', 'SB1', 'CASH'),
+        transfer('in', 'CASH', 'SB1'),
+        tx('outside', '2027-05-01', 'income', 100),
+      ],
+    }), 'account-filter-user')
+    const ids = (accountId: string | null, type: 'expense' | 'income' | 'transfer' | null = null, search = '') =>
+      database.getTransactions('2026-04-01', '2027-03-31', search, type, accountId).map((item) => item.id).sort()
+    expect(ids('SB1')).toEqual(['in', 'out', 'pay'])
+    expect(ids('CASH')).toEqual(['in', 'out', 'spend'])
+    expect(ids('SB1', 'transfer')).toEqual(['in', 'out'])
+    expect(ids('SB1', 'transfer', 'tx out')).toEqual(['out'])
+    expect(ids('unknown')).toEqual([])
+    expect(ids(null)).toEqual(['in', 'out', 'pay', 'spend'])
+    await database.close()
+  })
 })
 
 describe('suggestion transactions', () => {

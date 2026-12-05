@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Download, Plus, Search, X } from 'lucide-react'
-import { type Transaction, type TransactionType } from '../../domain/models'
+import { useSearchParams } from 'react-router'
+import { accountLabel, type Transaction, type TransactionType } from '../../domain/models'
 import { useFinance, useFinanceQuery } from '../../app/finance-context'
 import { makePeriod, monthPeriod, periodMonths, periodYearOptions, type Period } from '../../lib/period'
 import { downloadFile } from '../../lib/format'
@@ -24,6 +25,10 @@ export function TransactionsPage({ period, onYearChange, onOpenForm }: {
   onOpenForm: (transaction: Transaction | null) => void
 }) {
   const { database, accounts, categories, showSuccess, showError } = useFinance()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const accountId = searchParams.get('account')
+  const selectedAccount = accounts.find((account) => account.id === accountId)
+  const accountUnavailable = accountId !== null && !selectedAccount
   const [transactionSearch, setTransactionSearch] = useState('')
   const searchRef = useRef<HTMLInputElement>(null)
   const clearSearch = () => { setTransactionSearch(''); searchRef.current?.focus() }
@@ -34,13 +39,13 @@ export function TransactionsPage({ period, onYearChange, onOpenForm }: {
   const activeMonth = months.includes(month) ? month : ''
   const range = activeMonth ? monthPeriod(activeMonth) : period
   const type = typeFilter === 'all' ? null : typeFilter
-  const transactions = useFinanceQuery((db) => db.getTransactions(range.startDate, range.endDate, transactionSearch, type), [range.startDate, range.endDate, transactionSearch, type])
+  const transactions = useFinanceQuery((db) => db.getTransactions(range.startDate, range.endDate, transactionSearch, type, accountId), [range.startDate, range.endDate, transactionSearch, type, accountId])
 
   const exportLabel = `${activeMonth ? range.label : period.label}${type ? ` ${TYPE_FILTERS.find((item) => item.value === typeFilter)?.label.toLowerCase()}` : ''}`
 
   function exportYearCsv() {
     try {
-      const csv = exportTransactionsCsv(database.getTransactions(range.startDate, range.endDate, '', type))
+      const csv = exportTransactionsCsv(database.getTransactions(range.startDate, range.endDate, '', type, accountId))
       const fileLabel = activeMonth || (period.mode === 'financial' ? `fy${period.year}-${String(period.year + 1).slice(2)}` : String(period.year))
       downloadFile(`transactions-${fileLabel}${type ? `-${type}` : ''}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }))
       showSuccess(`${exportLabel} exported. Account numbers are not included.`)
@@ -65,11 +70,21 @@ export function TransactionsPage({ period, onYearChange, onOpenForm }: {
                       <option value="">All months</option>
                       {months.map((value) => <option key={value} value={value}>{monthPeriod(value).label}</option>)}
                     </select>
-                    <button className="button button-secondary" onClick={exportYearCsv}><Download size={15} /> Export {exportLabel}</button>
+                    <select className="year-select" aria-label="Account" value={accountUnavailable ? 'unavailable' : accountId === null ? '' : `account:${accountId}`} onChange={(event) => {
+                      const next = new URLSearchParams(searchParams)
+                      if (event.target.value.startsWith('account:')) next.set('account', event.target.value.slice('account:'.length))
+                      else next.delete('account')
+                      setSearchParams(next)
+                    }}>
+                      <option value="">All accounts</option>
+                      {accountUnavailable && <option value="unavailable" disabled>Unavailable account</option>}
+                      {accounts.map((account) => <option key={account.id} value={`account:${account.id}`}>{accountLabel(account)}{account.status === 'inactive' ? ' (inactive)' : ''}</option>)}
+                    </select>
+                    <button className="button button-secondary" disabled={accountUnavailable} onClick={exportYearCsv}><Download size={15} /> Export {exportLabel}</button>
                   </div>
                 </div>
                 <div className="type-filter"><SegmentedControl options={TYPE_FILTERS} value={typeFilter} onChange={setTypeFilter} label="Transaction type" /></div>
-                {transactions.length ? <TransactionTable transactions={transactions} accounts={accounts} categories={categories} onEdit={(item) => onOpenForm(item)} /> : <EmptyState>No transactions match these filters.</EmptyState>}
+                {accountUnavailable ? <EmptyState>This account is unavailable. Choose another account or select All accounts.</EmptyState> : transactions.length ? <TransactionTable transactions={transactions} accounts={accounts} categories={categories} onEdit={(item) => onOpenForm(item)} /> : <EmptyState>No transactions match these filters.</EmptyState>}
               </section>
             </>
   )

@@ -48,8 +48,8 @@ export function getCategories(database: Database): Category[] {
   ).map(readCategory))
 }
 
-/** Transactions dated from `startDate` to `endDate` inclusive (ISO dates), newest first, optionally of one `type` and matching a text search. */
-export function getTransactions(database: Database, startDate: string, endDate: string, search = '', type: TransactionType | null = null): Transaction[] {
+/** Transactions in the period, optionally filtered by type, text and any account involved. */
+export function getTransactions(database: Database, startDate: string, endDate: string, search = '', type: TransactionType | null = null, accountId: string | null = null): Transaction[] {
   const normalizedSearch = search.trim()
   const params: SqlValue[] = [startDate, endDate]
   let typeClause = ''
@@ -63,9 +63,14 @@ export function getTransactions(database: Database, startDate: string, endDate: 
     const query = `%${normalizedSearch}%`
     params.push(query, query)
   }
+  let accountClause = ''
+  if (accountId !== null) {
+    accountClause = ' AND (account_id = ? OR from_account_id = ? OR to_account_id = ?)'
+    params.push(accountId, accountId, accountId)
+  }
   return queryRows(database,
     `SELECT * FROM transactions
-     WHERE date BETWEEN ? AND ?${typeClause}${searchClause}
+     WHERE date BETWEEN ? AND ?${typeClause}${searchClause}${accountClause}
      ORDER BY date DESC, created_at DESC
      `,
     params,

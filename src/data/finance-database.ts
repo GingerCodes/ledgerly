@@ -199,8 +199,8 @@ export class FinanceDatabase {
   getAccounts(): Account[] { return queries.getAccounts(this.database) }
   getCategories(): Category[] { return queries.getCategories(this.database) }
   /** Transactions dated from `startDate` to `endDate` inclusive (ISO dates), newest first, optionally of one `type` and matching a text search. */
-  getTransactions(startDate: string, endDate: string, search = '', type: TransactionType | null = null): Transaction[] {
-    return queries.getTransactions(this.database, startDate, endDate, search, type)
+  getTransactions(startDate: string, endDate: string, search = '', type: TransactionType | null = null, accountId: string | null = null): Transaction[] {
+    return queries.getTransactions(this.database, startDate, endDate, search, type, accountId)
   }
   getAllTransactions(): Transaction[] { return queries.getAllTransactions(this.database) }
   getSuggestionTransactions(): Transaction[] { return queries.getSuggestionTransactions(this.database) }
