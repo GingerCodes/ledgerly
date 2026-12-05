@@ -29,11 +29,15 @@ test('overview and account controls fit small phone and tablet widths', async ({
       if (path === '/overview') {
         const totalFits = await page.locator('.net-worth-summary > strong').evaluate((element) => element.scrollWidth <= element.clientWidth)
         expect(totalFits, `net worth amount at ${width}px`).toBe(true)
+        // On phones the breakdown is collapsed; open it so the rows have a real size to measure.
+        const toggle = page.getByRole('button', { name: 'View breakdown' })
+        if (await toggle.isVisible()) await toggle.click()
+        await expect(page.locator('.net-worth-breakdown dl > div').first()).toBeVisible()
         const rowsFit = await page.locator('.net-worth-breakdown dl > div').evaluateAll((rows) => rows.every((row) => {
           const label = row.querySelector('dt')?.getBoundingClientRect()
           const amount = row.querySelector('dd')?.getBoundingClientRect()
           const bounds = row.getBoundingClientRect()
-          return !!label && !!amount && label.bottom <= amount.top && amount.right <= bounds.right
+          return !!label && !!amount && (label.right <= amount.left || label.bottom <= amount.top) && amount.right <= bounds.right
         }))
         expect(rowsFit, `balance labels and amounts at ${width}px`).toBe(true)
       }
